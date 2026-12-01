@@ -579,10 +579,11 @@ class GeoService:
         return meta
 
     def load(self, path, name=None) -> dict:
-        home = os.path.realpath(os.path.expanduser("~"))
+        base = os.environ.get("GEO_LOAD_DIR")   # на сервері читати можна лише звідси; без змінної — з домашньої теки
+        root = os.path.realpath(os.path.expanduser(base or "~"))
         p = os.path.realpath(os.path.expanduser(str(path)))
-        if not p.startswith(home + os.sep):
-            raise ValueError("файл має лежати в домашній теці користувача")
+        if not p.startswith(root + os.sep):
+            raise ValueError(f"файл має лежати в теці даних сервера ({base})" if base else "файл має лежати в домашній теці користувача")
         if not os.path.isfile(p):
             raise ValueError(f"файл не знайдено: {path}")
         card = self.tables.load(p, name=name)

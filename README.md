@@ -15,6 +15,12 @@ pip install -e ".[server,agent]"
 
 `server` — FastAPI-роутер і MCP-сервер, `agent` — вбудований цикл запитів до моделі. Без них лишається ядро на Python.
 
+В інший проєкт — з репозиторію, закріпивши версію:
+
+```sh
+pip install "geomodule[server] @ git+https://github.com/VitaliyPasiuta/geo@v0.3.0"
+```
+
 ## Три способи підключення
 
 **Python**
@@ -59,6 +65,7 @@ app.include_router(router)   # /api/geo/*
 | `GEO_REGION_DIR` | Район: тека з `region.json` і шарами (формат — у `geo/layers/region.py`) |
 | `OSM_DIR` | Легкі шари в пам'яті: `roads.geojson`, `water.geojson`, `places.geojson` |
 | `GAZ_DIR` | Довідник назв: `places.json`, `adm1.geojson` |
+| `GEO_LOAD_DIR` | Єдина тека, з якої інструмент `load` читає файли; без змінної — домашня тека користувача |
 
 У репозиторії є малий приклад: `data/regions/novoselivka` (12 × 11 км), `data/osm`, `data/gazetteer`.
 Свій район збирає `scripts/fetch_region.py`.
@@ -78,3 +85,7 @@ python -m unittest discover -s tests -p "test_*.py"
 - Межі областей — geoBoundaries / OpenStreetMap (ODbL); назви населених пунктів — GeoNames (CC BY 4.0).
 
 Повний перелік із ліцензіями кожного шару — у `region.json` району.
+
+## Ліцензія
+
+Код — MIT, див. `LICENSE`. Дані прикладу лишаються під ліцензіями своїх джерел, переліченими вище.

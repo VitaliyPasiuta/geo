@@ -254,6 +254,21 @@ class DatasetScenario(unittest.TestCase):
 
 
 
+class LoadDir(unittest.TestCase):
+    def test_geo_load_dir_limits_load(self):
+        from geo.service import GeoService
+        inside, outside = os.path.join(TMP, "pts.parquet"), os.path.join(os.path.dirname(TMP), f"geo-outside-{os.getpid()}.parquet")
+        shutil.copy(inside, outside)
+        try:
+            with mock.patch.dict(os.environ, {"GEO_LOAD_DIR": TMP}):
+                s = GeoService()
+                self.assertEqual(s.call("load", {"path": inside})["rows"], 6000)
+                self.assertIn("теці даних сервера", s.call("load", {"path": outside})["error"])   # у домашній теці, але поза дозволеною
+                self.assertIn("теці даних сервера", s.call("load", {"path": os.path.join(TMP, "..", os.path.basename(outside))})["error"])
+        finally:
+            os.remove(outside)
+
+
 class McpTools(unittest.TestCase):
     def test_registered_without_network(self):
         with mock.patch.object(httpx, "post", side_effect=AssertionError("мережа під час імпорту")):

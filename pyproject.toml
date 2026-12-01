@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]   # license як рядок SPDX
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "geomodule"
 version = "0.3.0"
 description = "Геомодуль для LLM-агентів: сцена, довідник, набори даних і шари місцевості району; MCP, HTTP і Python"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=2.5.3",
