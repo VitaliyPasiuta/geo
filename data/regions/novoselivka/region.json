@@ -1,0 +1,123 @@
+{
+ "name": "novoselivka",
+ "title": "Новоселівка (демо-район)",
+ "bbox": [
+  37.38,
+  48.77,
+  37.55,
+  48.87
+ ],
+ "tiles": [
+  [
+   37,
+   48
+  ]
+ ],
+ "layers": {
+  "dem": {
+   "kind": "raster",
+   "files": "dem/*.tif",
+   "source": "Copernicus DEM GLO-30 (DSM), AWS open data",
+   "year": "2011–2015",
+   "res_m": 30,
+   "units": "m",
+   "license": "Copernicus DEM licence (free use with attribution): © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA"
+  },
+  "cover": {
+   "kind": "raster",
+   "files": "cover/*.tif",
+   "source": "ESA WorldCover 10m 2021 v200",
+   "year": "2021",
+   "res_m": 10,
+   "license": "CC BY 4.0, © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021)",
+   "classes": {
+    "10": "ліс",
+    "20": "чагарники",
+    "30": "луки й трави",
+    "40": "рілля",
+    "50": "забудова",
+    "60": "голий ґрунт",
+    "70": "сніг і лід",
+    "80": "вода",
+    "90": "болота й заболочені",
+    "95": "мангри",
+    "100": "мохи й лишайники"
+   }
+  },
+  "canopy": {
+   "kind": "raster",
+   "files": "canopy/*.tif",
+   "source": "ETH Global Canopy Height 10m 2020 (Lang et al. 2023)",
+   "year": "2020",
+   "res_m": 10,
+   "units": "m",
+   "license": "CC BY 4.0"
+  },
+  "water_seasonality": {
+   "kind": "raster",
+   "files": "gsw/*.tif",
+   "source": "JRC Global Surface Water v1.4 seasonality",
+   "year": "1984–2021",
+   "res_m": 30,
+   "units": "months",
+   "license": "Copernicus programme, free use with attribution: Source: EC JRC/Google"
+  },
+  "forest_loss": {
+   "kind": "raster",
+   "files": "gfc/*.tif",
+   "source": "Hansen/UMD/Google/USGS/NASA Global Forest Change GFC-2025-v1.13 lossyear",
+   "year": "2001–2025",
+   "res_m": 30,
+   "units": "year-2000",
+   "license": "CC BY 4.0"
+  },
+  "soil_clay": {
+   "kind": "raster",
+   "files": "soil/clay_*.tif",
+   "source": "ISRIC SoilGrids 2.0 (mean, 0–30 cm thickness-weighted)",
+   "year": "2020",
+   "res_m": 250,
+   "units": "%",
+   "license": "CC BY 4.0"
+  },
+  "soil_sand": {
+   "kind": "raster",
+   "files": "soil/sand_*.tif",
+   "source": "ISRIC SoilGrids 2.0 (mean, 0–30 cm thickness-weighted)",
+   "year": "2020",
+   "res_m": 250,
+   "units": "%",
+   "license": "CC BY 4.0"
+  },
+  "soil_silt": {
+   "kind": "raster",
+   "files": "soil/silt_*.tif",
+   "source": "ISRIC SoilGrids 2.0 (mean, 0–30 cm thickness-weighted)",
+   "year": "2020",
+   "res_m": 250,
+   "units": "%",
+   "license": "CC BY 4.0"
+  },
+  "water": {
+   "kind": "vector",
+   "files": "osm/water.parquet",
+   "source": "OpenStreetMap",
+   "license": "ODbL 1.0, © OpenStreetMap contributors",
+   "year": "2026"
+  },
+  "places": {
+   "kind": "vector",
+   "files": "osm/places.parquet",
+   "source": "OpenStreetMap",
+   "license": "ODbL 1.0, © OpenStreetMap contributors",
+   "year": "2026"
+  },
+  "roads": {
+   "kind": "vector",
+   "files": "osm/roads.parquet",
+   "source": "OpenStreetMap",
+   "license": "ODbL 1.0, © OpenStreetMap contributors",
+   "year": "2026"
+  }
+ }
+}

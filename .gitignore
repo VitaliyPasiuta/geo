@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.DS_Store
+.claude/
+.playwright-cli/
+.design-review/
+
+# великі райони та сирі завантаження лишаються локально; у репозиторії — тільки приклад
+data/regions/*
+!data/regions/novoselivka/

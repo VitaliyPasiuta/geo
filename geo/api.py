@@ -1,0 +1,222 @@
+"""HTTP-обгортка геоядра: /api/geo/* (MCP-інструменти та браузерний UI ходять сюди; стан живе в процесі сервера)."""
+from __future__ import annotations
+import threading
+from typing import Optional
+from fastapi import APIRouter, Body, HTTPException
+from fastapi.responses import Response
+from .layers import region as R
+from .service import GeoService, TOOLS
+
+router = APIRouter(prefix="/api/geo")
+_SVC: Optional[GeoService] = None
+_SVC_LOCK = threading.Lock()
+
+
+def service() -> GeoService:
+    global _SVC
+    with _SVC_LOCK:
+        if _SVC is None:
+            _SVC = GeoService()     # теки даних — з OSM_DIR / GAZ_DIR
+        return _SVC
+
+
+@router.post("/call/{tool}")
+def call(tool: str, params: Optional[dict] = Body(None), src: str = "mcp"):
+    if tool not in TOOLS:
+        raise HTTPException(404, f"невідомий інструмент {tool}; доступні: {', '.join(TOOLS)}")
+    return service().call(tool, params, src)
+
+
+@router.get("/info")
+def info():
+    out = service()._call("info")      # без запису в журнал кроків: UI питає це часто
+    reg = R.current()
+    if out.get("region") and reg and reg.tiles:
+        out["region"]["tiles"] = sorted(reg.tiles)   # UI малює рамку по тайлах; моделі вистачає кількості
+    return out
+
+
+def _region() -> R.Region:
+    r = R.current()
+    if r is None:
+        raise HTTPException(404, f"район не підключено: задайте {R.ENV_DIR}")
+    return r
+
+
+@router.get("/raster/{layer}.png")
+def raster(layer: str, bbox: str, w: int = 512, h: int = 512):
+    from .layers import render
+    try:
+        b = [float(v) for v in bbox.split(",")]
+        assert len(b) == 4 and b[0] < b[2] and b[1] < b[3] and w > 0 and h > 0
+    except (ValueError, AssertionError):
+        raise HTTPException(400, "bbox=lon_min,lat_min,lon_max,lat_max (min < max), w і h > 0")
+    try:
+        png = render.png(_region(), layer, b, min(w, 2048), min(h, 2048))
+    except R.LayerMissing as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return Response(png, media_type="image/png", headers={"Cache-Control": "max-age=3600"})
+
+
+def _bbox(bbox: str) -> list:
+    try:
+        b = [float(v) for v in bbox.split(",")]
+        assert len(b) == 4 and b[0] < b[2] and b[1] < b[3]
+        return b
+    except (ValueError, AssertionError):
+        raise HTTPException(400, "bbox=lon_min,lat_min,lon_max,lat_max (min < max)")
+
+
+def _tile(fn):
+    try:
+        png = fn()
+    except R.LayerMissing as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return Response(png, media_type="image/png", headers={"Cache-Control": "max-age=86400"})
+
+
+@router.get("/terrain/{z}/{x}/{y}.png")
+def terrain_tile(z: int, x: int, y: int):
+    """Висоти dem у кодуванні terrarium — джерело raster-dem для 3D рельєфу й відмивки."""
+    from .layers import render
+    return _tile(lambda: render.terrarium_tile(_region(), z, x, y))
+
+
+@router.get("/basemap/{z}/{x}/{y}.png")
+def basemap_tile(z: int, x: int, y: int):
+    """Підкладка карти: покрив району приглушеною палітрою, тайлами 256 px."""
+    from .layers import render
+    return _tile(lambda: render.base_tile(_region(), z, x, y))
+
+
+VECTOR_MAX = 12000
+MAJOR_ROADS = ("motorway", "trunk", "primary", "secondary", "tertiary", "motorway_link", "trunk_link", "primary_link", "secondary_link",
+               "tertiary_link")
+ROAD_TIERS = ((0, MAJOR_ROADS), (9, ("unclassified", "track")), (11, ("residential", "living_street", "service", "road")),
+              (13, ("footway", "path", "cycleway", "bridleway", "steps", "pedestrian")))
+
+
+@router.get("/vector/{layer}.geojson")
+def vector_bbox(layer: str, bbox: str, z: float = 12):
+    """Векторний шар району в рамці: не більше VECTOR_MAX об'єктів, спрощення ≈ пів пікселя на зумі z; дрібні дороги — від z 11."""
+    import shapely
+    from shapely.geometry import mapping
+    from .layers import vector
+    b = _bbox(bbox)
+    try:
+        if layer == "roads":
+            # why: без порядку ліміт різав навмання (навіть tertiary); класи йдуть за важливістю, ґрунтові (track) — уже з z 9
+            rows = []
+            for zmin, classes in ROAD_TIERS:
+                if z >= zmin and len(rows) <= VECTOR_MAX:
+                    rows += vector.query(_region(), layer, bbox=b, where_sql=f"class in ({','.join('?' * len(classes))})",
+                                         params=list(classes), limit=VECTOR_MAX + 1 - len(rows))
+        else:
+            rows = vector.query(_region(), layer, bbox=b, limit=VECTOR_MAX + 1)
+    except R.LayerMissing as e:
+        raise HTTPException(404, str(e))
+    tol = 360 / 2 ** max(0.0, min(z, 22)) / 512
+    feats = []
+    for g, props in rows[:VECTOR_MAX]:
+        g = shapely.simplify(g, tol)
+        if not g.is_empty:
+            feats.append({"type": "Feature", "properties": {k: props.get(k) for k in ("class", "name", "surface", "tracktype", "bridge") if props.get(k)}, "geometry": mapping(g)})
+    return {"type": "FeatureCollection", "features": feats, "truncated": len(rows) > VECTOR_MAX}
+
+
+@router.get("/places.geojson")
+def places(bbox: str, limit: int = 30):
+    """Населені пункти газетира в рамці, найбільші першими (rank), не більше limit ≤ 100 — для підписів на карті."""
+    b = _bbox(bbox)
+    ps = sorted((p for p in service().gaz.places if p["kind"] != "oblast" and b[0] <= p["lon"] <= b[2] and b[1] <= p["lat"] <= b[3]),
+                key=lambda p: p["rank"])
+    return {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"name": p["name"], "kind": p["kind"], "rank": p["rank"]},
+         "geometry": {"type": "Point", "coordinates": [p["lon"], p["lat"]]}} for p in ps[:max(0, min(limit, 100))]]}
+
+
+@router.get("/legend/{layer}")
+def legend(layer: str):
+    from .layers import render
+    try:
+        return render.legend(_region(), layer)
+    except R.LayerMissing as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.get("/steps")
+def steps(after: int = 0):
+    return {"steps": service().steps_after(after)}
+
+
+@router.get("/scene")
+def scene():
+    return service().scene()
+
+
+@router.get("/objects.geojson")
+def objects_geojson():
+    return service().objects_geojson()
+
+
+@router.get("/basemap.geojson")
+def basemap():
+    return service().gaz.adm1_geojson()
+
+
+@router.get("/view/{vid}.{ext}")
+def view(vid: str, ext: str):
+    try:
+        v = service().view(vid)
+    except KeyError:
+        raise HTTPException(404, f"відображення {vid} не знайдено")
+    if ext != ("png" if v["media"] == "image/png" else "geojson"):
+        raise HTTPException(404, f"відображення {vid} має адресу {v['meta']['url']}")
+    return Response(v["body"], media_type=v["media"], headers={"Cache-Control": "no-store"})
+
+
+@router.post("/objects")
+def add_object(body: dict = Body(...)):
+    if not isinstance(body.get("geometry"), dict):
+        raise HTTPException(400, "потрібне поле geometry (GeoJSON geometry)")
+    try:
+        return service().add_object(body["geometry"], **{k: body.get(k) for k in ("name", "kind", "origin", "id")})
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(400, f"не вдалося прочитати geometry: {e}")
+
+
+@router.post("/geometry")
+def geometry(body: dict = Body(...)):
+    """Геометрія місця для маршрутизатора (via / avoid / attract): {"ref": id | ref | назва | [lon, lat]}."""
+    from .mcp_server import resolve_geometry
+    return resolve_geometry(service(), body.get("ref"))
+
+
+@router.delete("/objects/{id}")
+def delete_object(id: str):
+    try:
+        service().delete_object(id)
+    except KeyError as e:
+        raise HTTPException(404, str(e.args[0]) if e.args else id)
+    return {"deleted": id}
+
+
+@router.delete("/views/{id}")
+def delete_view(id: str):
+    try:
+        service().delete_view(id)
+    except KeyError:
+        raise HTTPException(404, f"відображення {id} не знайдено")
+    return {"deleted": id}
+
+
+@router.post("/clear")
+def clear():
+    service().clear()
+    return {"cleared": True, "version": service().version}

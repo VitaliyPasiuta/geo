@@ -1,0 +1,6357 @@
+[
+{
+"name": "Вінницька",
+"kind": "oblast",
+"admin": null,
+"lon": 28.53827,
+"lat": 48.981,
+"rank": 25,
+"aliases": [
+"UA-05",
+"Vinnytsia",
+"Vinnytsia Oblast",
+"Вінницька",
+"Вінницька обл.",
+"Вінницька область"
+]
+},
+{
+"name": "Волинська",
+"kind": "oblast",
+"admin": null,
+"lon": 24.938,
+"lat": 51.129,
+"rank": 25,
+"aliases": [
+"UA-07",
+"Volyn",
+"Volyn Oblast",
+"Волинська",
+"Волинська обл.",
+"Волинська область"
+]
+},
+{
+"name": "Луганська",
+"kind": "oblast",
+"admin": null,
+"lon": 38.89019,
+"lat": 48.9555,
+"rank": 25,
+"aliases": [
+"Luhansk",
+"Luhansk Oblast",
+"UA-09",
+"Луганська",
+"Луганська обл.",
+"Луганська область"
+]
+},
+{
+"name": "Дніпропетровська",
+"kind": "oblast",
+"admin": null,
+"lon": 35.16571,
+"lat": 48.323,
+"rank": 25,
+"aliases": [
+"Dnipropetrovsk",
+"Dnipropetrovsk Oblast",
+"UA-12",
+"Дніпропетровська",
+"Дніпропетровська обл.",
+"Дніпропетровська область"
+]
+},
+{
+"name": "Донецька",
+"kind": "oblast",
+"admin": null,
+"lon": 37.83454,
+"lat": 47.9595,
+"rank": 25,
+"aliases": [
+"Donetsk",
+"Donetsk Oblast",
+"UA-14",
+"Донецька",
+"Донецька обл.",
+"Донецька область"
+]
+},
+{
+"name": "Житомирська",
+"kind": "oblast",
+"admin": null,
+"lon": 28.33341,
+"lat": 50.6325,
+"rank": 25,
+"aliases": [
+"UA-18",
+"Zhytomyr",
+"Zhytomyr Oblast",
+"Житомирська",
+"Житомирська обл.",
+"Житомирська область"
+]
+},
+{
+"name": "Закарпатська",
+"kind": "oblast",
+"admin": null,
+"lon": 23.03551,
+"lat": 48.4985,
+"rank": 25,
+"aliases": [
+"UA-21",
+"Zakarpattia",
+"Zakarpattia Oblast",
+"Закарпатська",
+"Закарпатська обл.",
+"Закарпатська область"
+]
+},
+{
+"name": "Запорізька",
+"kind": "oblast",
+"admin": null,
+"lon": 35.7405,
+"lat": 47.1425,
+"rank": 25,
+"aliases": [
+"UA-23",
+"Zaporizhia",
+"Zaporizhia Oblast",
+"Zaporizhzhia Oblast",
+"Запорізька",
+"Запорізька область"
+]
+},
+{
+"name": "Івано-Франківська",
+"kind": "oblast",
+"admin": null,
+"lon": 24.69087,
+"lat": 48.6355,
+"rank": 25,
+"aliases": [
+"Ivano-Frankivsk",
+"Ivano-Frankivsk Oblast",
+"UA-26",
+"Івано-Франківська",
+"Івано-Франківська обл.",
+"Івано-Франківська область"
+]
+},
+{
+"name": "Київ",
+"kind": "oblast",
+"admin": null,
+"lon": 30.6145,
+"lat": 50.4035,
+"rank": 25,
+"aliases": [
+"Kiev",
+"Kyiv",
+"Kyiv city",
+"UA-30",
+"Київ",
+"м. Київ",
+"місто Київ"
+]
+},
+{
+"name": "Київська",
+"kind": "oblast",
+"admin": null,
+"lon": 31.4285,
+"lat": 50.356,
+"rank": 25,
+"aliases": [
+"Kyiv Oblast",
+"UA-32",
+"Київська",
+"Київська обл.",
+"Київська область"
+]
+},
+{
+"name": "Кіровоградська",
+"kind": "oblast",
+"admin": null,
+"lon": 31.86615,
+"lat": 48.495,
+"rank": 25,
+"aliases": [
+"Kirovohrad",
+"Kirovohrad Oblast",
+"UA-35",
+"Кропивницька",
+"Кіровоградська",
+"Кіровоградська обл.",
+"Кіровоградська область"
+]
+},
+{
+"name": "Севастополь",
+"kind": "oblast",
+"admin": null,
+"lon": 33.45957,
+"lat": 44.567,
+"rank": 25,
+"aliases": [
+"Sevastopol",
+"UA-40",
+"Севастополь",
+"м. Севастополь"
+]
+},
+{
+"name": "АР Крим",
+"kind": "oblast",
+"admin": null,
+"lon": 34.41754,
+"lat": 45.2135,
+"rank": 25,
+"aliases": [
+"Autonomous Republic of Crimea",
+"Crimea",
+"UA-43",
+"АР Крим",
+"Автономна Республіка Крим",
+"Крим"
+]
+},
+{
+"name": "Львівська",
+"kind": "oblast",
+"admin": null,
+"lon": 23.89614,
+"lat": 49.684,
+"rank": 25,
+"aliases": [
+"Lviv",
+"Lviv Oblast",
+"UA-46",
+"Львівська",
+"Львівська обл.",
+"Львівська область"
+]
+},
+{
+"name": "Миколаївська",
+"kind": "oblast",
+"admin": null,
+"lon": 32.00486,
+"lat": 47.2925,
+"rank": 25,
+"aliases": [
+"Mykolaiv",
+"Mykolaiv Oblast",
+"UA-48",
+"Миколаївська",
+"Миколаївська обл.",
+"Миколаївська область"
+]
+},
+{
+"name": "Одеська",
+"kind": "oblast",
+"admin": null,
+"lon": 30.56853,
+"lat": 46.642,
+"rank": 25,
+"aliases": [
+"Odesa",
+"Odesa Oblast",
+"Odessa",
+"Odessa Oblast",
+"UA-51",
+"Одеська",
+"Одеська обл.",
+"Одеська область"
+]
+},
+{
+"name": "Полтавська",
+"kind": "oblast",
+"admin": null,
+"lon": 34.0755,
+"lat": 49.6375,
+"rank": 25,
+"aliases": [
+"Poltava",
+"Poltava Oblast",
+"UA-53",
+"Полтавська",
+"Полтавська обл.",
+"Полтавська область"
+]
+},
+{
+"name": "Рівненська",
+"kind": "oblast",
+"admin": null,
+"lon": 26.6495,
+"lat": 50.9775,
+"rank": 25,
+"aliases": [
+"Rivne",
+"Rivne Oblast",
+"UA-56",
+"Рівненська",
+"Рівненська обл.",
+"Рівненська область"
+]
+},
+{
+"name": "Сумська",
+"kind": "oblast",
+"admin": null,
+"lon": 33.67623,
+"lat": 51.239,
+"rank": 25,
+"aliases": [
+"Sumy",
+"Sumy Oblast",
+"UA-59",
+"Сумська",
+"Сумська обл.",
+"Сумська область"
+]
+},
+{
+"name": "Тернопільська",
+"kind": "oblast",
+"admin": null,
+"lon": 25.52375,
+"lat": 49.387,
+"rank": 25,
+"aliases": [
+"Ternopil",
+"Ternopil Oblast",
+"UA-61",
+"Тернопільська",
+"Тернопільська обл.",
+"Тернопільська область"
+]
+},
+{
+"name": "Харківська",
+"kind": "oblast",
+"admin": null,
+"lon": 36.66323,
+"lat": 49.4955,
+"rank": 25,
+"aliases": [
+"Kharkiv",
+"Kharkiv Oblast",
+"UA-63",
+"Харківська",
+"Харківська обл.",
+"Харківська область"
+]
+},
+{
+"name": "Херсонська",
+"kind": "oblast",
+"admin": null,
+"lon": 33.36053,
+"lat": 46.68,
+"rank": 25,
+"aliases": [
+"Kherson",
+"Kherson Oblast",
+"UA-65",
+"Херсонська",
+"Херсонська обл.",
+"Херсонська область"
+]
+},
+{
+"name": "Хмельницька",
+"kind": "oblast",
+"admin": null,
+"lon": 26.94911,
+"lat": 49.5225,
+"rank": 25,
+"aliases": [
+"Khmelnytskyi",
+"Khmelnytskyi Oblast",
+"UA-68",
+"Хмельницька",
+"Хмельницька обл.",
+"Хмельницька область"
+]
+},
+{
+"name": "Черкаська",
+"kind": "oblast",
+"admin": null,
+"lon": 31.61053,
+"lat": 49.3405,
+"rank": 25,
+"aliases": [
+"Cherkasy",
+"Cherkasy Oblast",
+"UA-71",
+"Черкаська",
+"Черкаська обл.",
+"Черкаська область"
+]
+},
+{
+"name": "Чернігівська",
+"kind": "oblast",
+"admin": null,
+"lon": 31.83745,
+"lat": 51.3635,
+"rank": 25,
+"aliases": [
+"Chernihiv",
+"Chernihiv Oblast",
+"UA-74",
+"Чернігівська",
+"Чернігівська обл.",
+"Чернігівська область"
+]
+},
+{
+"name": "Чернівецька",
+"kind": "oblast",
+"admin": null,
+"lon": 25.7762,
+"lat": 48.2005,
+"rank": 25,
+"aliases": [
+"Chernivtsi",
+"Chernivtsi Oblast",
+"UA-77",
+"Чернівецька",
+"Чернівецька обл.",
+"Чернівецька область"
+]
+},
+{
+"name": "Vinnytsya",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 28.4687,
+"lat": 49.2322,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Zhmerynka",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 28.114,
+"lat": 49.0352,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Mohyliv-Podilskyy",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 27.7997,
+"lat": 48.4428,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Khmilnyk",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 27.9568,
+"lat": 49.5581,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Haysyn",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 29.3792,
+"lat": 48.8129,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Kozyatyn",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 28.8386,
+"lat": 49.7164,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Ladyzhyn",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 29.2364,
+"lat": 48.6844,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Kalynivka",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 28.5154,
+"lat": 49.4613,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Bar",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 27.674,
+"lat": 49.0736,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Tulchyn",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 28.8685,
+"lat": 48.674,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Bershad",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 29.5146,
+"lat": 48.3635,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Hnivan",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 28.3378,
+"lat": 49.0939,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Nemyriv",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 28.8378,
+"lat": 48.97,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Illintsi",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 29.2059,
+"lat": 49.1054,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Yampil",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 28.2814,
+"lat": 48.2406,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Pohrebyshche",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 29.2599,
+"lat": 49.4851,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Stryzhavka",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 28.4721,
+"lat": 49.3096,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Kryzhopil",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 28.8677,
+"lat": 48.3821,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Lypovets",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 29.0567,
+"lat": 49.2278,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Trostyanets",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 29.2274,
+"lat": 48.5091,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Vapnyarka",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 28.747,
+"lat": 48.5311,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Sharhorod",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 28.0846,
+"lat": 48.7356,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Vinnytski Khutory",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 28.5548,
+"lat": 49.2069,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Lityn",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 28.087,
+"lat": 49.3271,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Voronovytsya",
+"kind": "settlement",
+"admin": "Вінницька",
+"lon": 28.6868,
+"lat": 49.109,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Lutsk",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 25.3502,
+"lat": 50.7578,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Kovel",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 24.7008,
+"lat": 51.2155,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Novovolynsk",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 24.1598,
+"lat": 50.7295,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Volodymyr-Volynskyi",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 24.3212,
+"lat": 50.8503,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Kivertsi",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 25.456,
+"lat": 50.8352,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Rozhyshche",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 25.2712,
+"lat": 50.9163,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Manevychi",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 25.5306,
+"lat": 51.2938,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Kamin-Kashyrskyi",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 24.9628,
+"lat": 51.6251,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Liuboml",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 24.0323,
+"lat": 51.2254,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Ratne",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 24.5264,
+"lat": 51.6692,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Horokhiv",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 24.7568,
+"lat": 50.5022,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Turiisk",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 24.5262,
+"lat": 51.0872,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Liubeshiv",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 25.5132,
+"lat": 51.7651,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Shatsk",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 23.9359,
+"lat": 51.4993,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Stara Vyzhivka",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 24.4396,
+"lat": 51.4366,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Blahodatne",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 24.2492,
+"lat": 50.6636,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Lypyny",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 25.4076,
+"lat": 50.7645,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Torchyn",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 25.0006,
+"lat": 50.766,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Zabolottya",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 24.2526,
+"lat": 51.6299,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Holoby",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 25.0088,
+"lat": 51.088,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Lokachi",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 24.6487,
+"lat": 50.739,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Holovne",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 24.0794,
+"lat": 51.3366,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Lukiv",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 24.3405,
+"lat": 51.2299,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Pidhaytsi",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 25.4037,
+"lat": 50.7131,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Olyka",
+"kind": "settlement",
+"admin": "Волинська",
+"lon": 25.8121,
+"lat": 50.7227,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Luhansk",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 39.3055,
+"lat": 48.5681,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Alchevsk",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 38.7974,
+"lat": 48.4691,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Siverskodonetsk",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 38.4875,
+"lat": 48.9441,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Lysychansk",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 38.4209,
+"lat": 48.9121,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Khrustalnyi",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 38.9237,
+"lat": 48.1424,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Kadiyivka",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 38.6435,
+"lat": 48.5682,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Dovzhansk",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 39.6474,
+"lat": 48.0761,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Rubizhne",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 38.3797,
+"lat": 49.0085,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Antratsyt",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 39.0886,
+"lat": 48.1164,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Sorokyne",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 39.7332,
+"lat": 48.2933,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Rovenky",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 39.377,
+"lat": 48.0828,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Bryanka",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 38.6722,
+"lat": 48.511,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Sokolohirsk",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 38.5239,
+"lat": 48.6279,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Holubivka",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 38.6428,
+"lat": 48.6375,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Perevalsk",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 38.8284,
+"lat": 48.4392,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Otamanivka",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 39.6523,
+"lat": 48.3459,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Sukhodilsk",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 39.7257,
+"lat": 48.3508,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Popasna",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 38.371,
+"lat": 48.6317,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Kreminna",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 38.2155,
+"lat": 49.0481,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Lutuhyne",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 39.213,
+"lat": 48.4043,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Katerynivka",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 39.1828,
+"lat": 48.5559,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Svatove",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 38.1553,
+"lat": 49.4093,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Starobilsk",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 38.9075,
+"lat": 49.2788,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Voznesenivka",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 39.7871,
+"lat": 48.078,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Zolote",
+"kind": "settlement",
+"admin": "Луганська",
+"lon": 38.5151,
+"lat": 48.6952,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Dnipro",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 35.0407,
+"lat": 48.4666,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Kryvyy Rih",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 33.394,
+"lat": 47.9057,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Kamyanske",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 34.6062,
+"lat": 48.5172,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Nikopol",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 34.3913,
+"lat": 47.5683,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Pavlohrad",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 35.8688,
+"lat": 48.5321,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Samar",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 35.2589,
+"lat": 48.6289,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Inhulets",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 33.2519,
+"lat": 47.7301,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Marhanets",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 34.6245,
+"lat": 47.6309,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Zhovti Vody",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 33.4974,
+"lat": 48.3452,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Pokrov",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 34.1149,
+"lat": 47.6536,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Synelnykove",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 35.5261,
+"lat": 48.3236,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Shakhtarske",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 36.3964,
+"lat": 48.3479,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Ternivka",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 36.0705,
+"lat": 48.5266,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Vilnohirsk",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 34.0171,
+"lat": 48.4842,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Pidhorodnye",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 35.097,
+"lat": 48.5742,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Pyatykhatky",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 33.7092,
+"lat": 48.4082,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Apostolove",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 33.7195,
+"lat": 47.6598,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Verkhnodniprovsk",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 34.3262,
+"lat": 48.6556,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Novi Kodaky",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 34.9564,
+"lat": 48.4867,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Slobozhanske",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 35.0715,
+"lat": 48.532,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Taromske",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 34.7885,
+"lat": 48.4428,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Zelenodolsk",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 33.6591,
+"lat": 47.555,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Vasylkivka",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 36.0221,
+"lat": 48.2082,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Verkhivtseve",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 34.24,
+"lat": 48.4813,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Pokrovske",
+"kind": "settlement",
+"admin": "Дніпропетровська",
+"lon": 36.2345,
+"lat": 47.9813,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Donetsk",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.8022,
+"lat": 48.023,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Makiyivka",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.9258,
+"lat": 48.0478,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Horlivka",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 38.0171,
+"lat": 48.2999,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Mariupol",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.5413,
+"lat": 47.0951,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Kramatorsk",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.5678,
+"lat": 48.7311,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Slovyansk",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.5974,
+"lat": 48.8497,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Bakhmut",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.9989,
+"lat": 48.5942,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Yenakiyeve",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 38.204,
+"lat": 48.2386,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Shakhtarsk",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 38.4383,
+"lat": 48.0566,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Kostyantynivka",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.7059,
+"lat": 48.5273,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Pokrovsk",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.1771,
+"lat": 48.2801,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Khartsyzk",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 38.1403,
+"lat": 48.0428,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Snizhne",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 38.7621,
+"lat": 48.0233,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Druzhkivka",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.5254,
+"lat": 48.62,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Chystyakove",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 38.5969,
+"lat": 48.0388,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Khanzhonkivskyi",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 38.042,
+"lat": 48.0951,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Myrnohrad",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.2651,
+"lat": 48.3099,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Yasynuvata",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.8592,
+"lat": 48.1268,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Avdiyivka",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.7501,
+"lat": 48.1402,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Toretsk",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.8478,
+"lat": 48.3948,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Dobropillya",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.0857,
+"lat": 48.4667,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Khrestivka",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 38.3594,
+"lat": 48.1497,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Debaltseve",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 38.4026,
+"lat": 48.3359,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Dokuchayevsk",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.6776,
+"lat": 47.7522,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Selydove",
+"kind": "settlement",
+"admin": "Донецька",
+"lon": 37.3022,
+"lat": 48.1465,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Zhytomyr",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 28.6791,
+"lat": 50.2623,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Berdychiv",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 28.5824,
+"lat": 49.8942,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Korosten",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 28.6386,
+"lat": 50.9512,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Zvyahel",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 27.6088,
+"lat": 50.5914,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Malyn",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 29.2422,
+"lat": 50.7676,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Korostyshiv",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 29.0577,
+"lat": 50.3169,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Ovruch",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 28.8016,
+"lat": 51.3274,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Radomyshl",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 29.23,
+"lat": 50.4962,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Baranivka",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 27.6622,
+"lat": 50.2969,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Olevsk",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 27.6523,
+"lat": 51.2248,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Cherniakhiv",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 28.6672,
+"lat": 50.4541,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Andrushivka",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 29.0188,
+"lat": 50.0192,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Khoroshiv",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 28.4449,
+"lat": 50.5948,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Romaniv",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 27.9314,
+"lat": 50.1473,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Irshansk",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 28.7212,
+"lat": 50.7532,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Yemilchyne",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 27.802,
+"lat": 50.8719,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Popilnia",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 29.4526,
+"lat": 49.9532,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Ozerne",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 28.7338,
+"lat": 50.1782,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Nova Borova",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 28.6319,
+"lat": 50.6911,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Chudniv",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 28.1206,
+"lat": 50.0525,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Novohuivynske",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 28.6921,
+"lat": 50.2069,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Horodnytsia",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 27.3142,
+"lat": 50.8066,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Pulyny",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 28.27,
+"lat": 50.4674,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Ruzhyn",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 29.2187,
+"lat": 49.7218,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Brusyliv",
+"kind": "settlement",
+"admin": "Житомирська",
+"lon": 29.5201,
+"lat": 50.2823,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Uzhhorod",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 22.2947,
+"lat": 48.6242,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Mukachevo",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 22.718,
+"lat": 48.4425,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Khust",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 23.2979,
+"lat": 48.1719,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Vynohradiv",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 23.0362,
+"lat": 48.1413,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Berehove",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 22.6445,
+"lat": 48.2051,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Svalyava",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 22.9867,
+"lat": 48.5474,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Rakhiv",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 24.2031,
+"lat": 48.0547,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Korolevo",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 23.1377,
+"lat": 48.1573,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Dubove",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 23.8869,
+"lat": 48.1747,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Velyki Luchky",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 22.5726,
+"lat": 48.4171,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Mizhhirya",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 23.5009,
+"lat": 48.5243,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Velykyy Bychkiv",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 24.0106,
+"lat": 47.9682,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Irshava",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 23.0406,
+"lat": 48.3123,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Ilnytsia",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 23.0762,
+"lat": 48.3566,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Tyachiv",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 23.5717,
+"lat": 48.0109,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Solotvyno",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 23.8743,
+"lat": 47.9473,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Chop",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 22.2045,
+"lat": 48.4316,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Yasinya",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 24.3603,
+"lat": 48.2726,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Hrushovo",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 23.7743,
+"lat": 48.0068,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Bushtyno",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 23.4858,
+"lat": 48.0473,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Vyshkovo",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 23.4199,
+"lat": 48.0489,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Bilky",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 23.1326,
+"lat": 48.3141,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Velykyy Bereznyy",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 22.4612,
+"lat": 48.8934,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Teresva",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 23.699,
+"lat": 47.9977,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Nyzhnia Apsha",
+"kind": "settlement",
+"admin": "Закарпатська",
+"lon": 23.8329,
+"lat": 48.0037,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Zaporizhzhya",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 35.1171,
+"lat": 47.8517,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Melitopol",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 35.382,
+"lat": 46.8473,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Berdyansk",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 36.7882,
+"lat": 46.7558,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Enerhodar",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 34.662,
+"lat": 47.4905,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Tokmak",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 35.7084,
+"lat": 47.2555,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Polohy",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 36.2546,
+"lat": 47.4787,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Dniprorudne",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 35.0007,
+"lat": 47.3899,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Vilnyansk",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 35.4403,
+"lat": 47.9477,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Orikhiv",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 35.7833,
+"lat": 47.5761,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Hulyaypole",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 36.2558,
+"lat": 47.6668,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Vasylivka",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 35.2821,
+"lat": 47.4422,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Kamyanka-Dniprovska",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 34.4103,
+"lat": 47.4963,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Mykhaylivka",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 35.2221,
+"lat": 47.2686,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Kostyantynivka",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 35.4242,
+"lat": 46.8178,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Prymorsk",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 36.346,
+"lat": 46.7341,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Yakymivka",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 35.1633,
+"lat": 46.7011,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Vesele",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 34.9184,
+"lat": 47.0097,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Velyka Znamianka",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 34.3508,
+"lat": 47.4454,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Kushuhum",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 35.2164,
+"lat": 47.7096,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Bilmak",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 36.6533,
+"lat": 47.3591,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Pryazovske",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 35.6408,
+"lat": 46.7312,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Velyka Bilozerka",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 34.6846,
+"lat": 47.2757,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Molochansk",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 35.5979,
+"lat": 47.2041,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Balabyne",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 35.2136,
+"lat": 47.7369,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Chernihivka",
+"kind": "settlement",
+"admin": "Запорізька",
+"lon": 36.2165,
+"lat": 47.1945,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Ivano-Frankivsk",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.7125,
+"lat": 48.9231,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Kalush",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.3721,
+"lat": 49.024,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Kolomyia",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 25.0371,
+"lat": 48.525,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Nadvirna",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.5714,
+"lat": 48.6366,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Dolyna",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 23.9656,
+"lat": 48.9716,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Burshtyn",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.6334,
+"lat": 49.2519,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Perehinske",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.192,
+"lat": 48.8112,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Bolekhiv",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 23.8595,
+"lat": 49.0648,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Sniatyn",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 25.5599,
+"lat": 48.4488,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Horodenka",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 25.5033,
+"lat": 48.669,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Tysmenytsia",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.8469,
+"lat": 48.9036,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Tlumach",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 25.0038,
+"lat": 48.8652,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Kosiv",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 25.0911,
+"lat": 48.3205,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Delyatyn",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.6257,
+"lat": 48.5248,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Bohorodchany",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.5373,
+"lat": 48.8081,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Yaremche",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.5533,
+"lat": 48.4489,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Lanchyn",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.7492,
+"lat": 48.5517,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Rohatyn",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.611,
+"lat": 49.4104,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Halych",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.7275,
+"lat": 49.1237,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Kosmach",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.8142,
+"lat": 48.3311,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Verkhovyna",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.8299,
+"lat": 48.1554,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Broshniv-Osada",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.1942,
+"lat": 48.9976,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Otyniia",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.8611,
+"lat": 48.7379,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Rozhniv",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 25.2284,
+"lat": 48.365,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Pechenizhyn",
+"kind": "settlement",
+"admin": "Івано-Франківська",
+"lon": 24.8832,
+"lat": 48.5167,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Kyiv",
+"kind": "settlement",
+"admin": "Київ",
+"lon": 30.5238,
+"lat": 50.4547,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Bilychi",
+"kind": "settlement",
+"admin": "Київ",
+"lon": 30.3465,
+"lat": 50.4654,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Saperna Slobidka",
+"kind": "settlement",
+"admin": "Київ",
+"lon": 30.5349,
+"lat": 50.4008,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Bortnychi",
+"kind": "settlement",
+"admin": "Київ",
+"lon": 30.6954,
+"lat": 50.3849,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Pushcha-Vodytsya",
+"kind": "settlement",
+"admin": "Київ",
+"lon": 30.3557,
+"lat": 50.5386,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Vita-Lytovska",
+"kind": "settlement",
+"admin": "Київ",
+"lon": 30.5508,
+"lat": 50.3263,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Berkovets",
+"kind": "settlement",
+"admin": "Київ",
+"lon": 30.3701,
+"lat": 50.4945,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Mryhy",
+"kind": "settlement",
+"admin": "Київ",
+"lon": 30.5683,
+"lat": 50.2714,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Bila Tserkva",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.1165,
+"lat": 49.7994,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Brovary",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.7911,
+"lat": 50.511,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Irpin",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.2404,
+"lat": 50.522,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Boryspil",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.9526,
+"lat": 50.3505,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Fastiv",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 29.9196,
+"lat": 50.078,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Vyshneve",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.3681,
+"lat": 50.3883,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Bucha",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.2088,
+"lat": 50.5474,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Vasylkiv",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.3119,
+"lat": 50.1802,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Boyarka",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.2973,
+"lat": 50.3191,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Vyshhorod",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.4857,
+"lat": 50.5831,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Obukhiv",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.6333,
+"lat": 50.1163,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Pereiaslav",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 31.4497,
+"lat": 50.0674,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Sofiivska Borschahivka",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.3591,
+"lat": 50.4093,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Slavutych",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.7181,
+"lat": 51.5225,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Bilohorodka",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.2273,
+"lat": 50.3898,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Yahotyn",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 31.7634,
+"lat": 50.2754,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Hostomel",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.2651,
+"lat": 50.5684,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Kotsyubynske",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.3296,
+"lat": 50.4884,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Skvyra",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 29.6635,
+"lat": 49.734,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Berezan",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 31.4677,
+"lat": 50.3107,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Svyatopetrivske",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.3228,
+"lat": 50.3821,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Bohuslav",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.8741,
+"lat": 49.5464,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Tetiiv",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 29.6693,
+"lat": 49.3702,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Borodianka",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 29.9233,
+"lat": 50.6431,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Ukrayinka",
+"kind": "settlement",
+"admin": "Київська",
+"lon": 30.7461,
+"lat": 50.1432,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Kropyvnytskyi",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 32.2662,
+"lat": 48.5083,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Oleksandriya",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 33.1176,
+"lat": 48.6747,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Svitlovodsk",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 33.2458,
+"lat": 49.0629,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Dolynska",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 32.7769,
+"lat": 48.1172,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Znamyanka",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 32.6582,
+"lat": 48.7207,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Novoukrayinka",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 31.5236,
+"lat": 48.3166,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Hayvoron",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 29.8659,
+"lat": 48.3432,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Bobrynets",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 32.1655,
+"lat": 48.0567,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Novomyrhorod",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 31.649,
+"lat": 48.7934,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Mala Vyska",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 31.6323,
+"lat": 48.6469,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Smoline",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 31.3129,
+"lat": 48.6013,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Pomichna",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 31.4087,
+"lat": 48.2398,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Nove",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 32.1222,
+"lat": 48.5273,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Oleksandrivka",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 32.2397,
+"lat": 48.968,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Vlasivka",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 33.2797,
+"lat": 49.1183,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Petrove",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 33.2653,
+"lat": 48.3381,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Nova Praha",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 32.9043,
+"lat": 48.5687,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Novoarkhanhelsk",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 30.8071,
+"lat": 48.6619,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Blahovishchenske",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 30.2362,
+"lat": 48.3282,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Pobuzke",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 30.5925,
+"lat": 48.1595,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Holovanivsk",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 30.4595,
+"lat": 48.3874,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Kamyanets",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 32.6547,
+"lat": 48.3609,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Dobrovelychkivka",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 31.1804,
+"lat": 48.3894,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Rivne",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 31.7581,
+"lat": 48.2427,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Znamyanka Druha",
+"kind": "settlement",
+"admin": "Кіровоградська",
+"lon": 32.5966,
+"lat": 48.7116,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Sevastopol",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.5213,
+"lat": 44.608,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Balaklava",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.5994,
+"lat": 44.5112,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Inkerman",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.6098,
+"lat": 44.6139,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Kacha",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.5439,
+"lat": 44.7764,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Sakharna Holovka",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.6438,
+"lat": 44.5836,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Verkhnosadove",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.7021,
+"lat": 44.6893,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Orlyne",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.7759,
+"lat": 44.4468,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Polyushko",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.5891,
+"lat": 44.7422,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Ternivka",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.751,
+"lat": 44.5792,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Sonyachnyi",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.6179,
+"lat": 44.7868,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Shturmove",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.6225,
+"lat": 44.5677,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Andriyivka",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.5631,
+"lat": 44.8166,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Frontovoye",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.7384,
+"lat": 44.6674,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Pervomayske",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.6186,
+"lat": 44.539,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Orlivka",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.5824,
+"lat": 44.7291,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Vyshneve",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.605,
+"lat": 44.7325,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Fruktove",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.604,
+"lat": 44.6809,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Ridne",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.7392,
+"lat": 44.554,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Khmelnytske",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.654,
+"lat": 44.5451,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Peredove",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.829,
+"lat": 44.5094,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Shyroke",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.7685,
+"lat": 44.4797,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Honcharne",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.6999,
+"lat": 44.4659,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Tylove",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.7323,
+"lat": 44.4413,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Pershe viddilennya Zolotoyi Balky",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.5941,
+"lat": 44.5325,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Rodnykove",
+"kind": "settlement",
+"admin": "Севастополь",
+"lon": 33.8519,
+"lat": 44.4645,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Simferopol",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 34.1108,
+"lat": 44.9572,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Kerch",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 36.4754,
+"lat": 45.3567,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Yevpatoriya",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 33.3665,
+"lat": 45.2009,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Yalta",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 34.1662,
+"lat": 44.5022,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Feodosiya",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 35.3815,
+"lat": 45.032,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Dzhankoy",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 34.3927,
+"lat": 45.7131,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Yany Kapu",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 33.7926,
+"lat": 45.9555,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Alushta",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 34.4097,
+"lat": 44.6773,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Saky",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 33.6,
+"lat": 45.1342,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Bakhchysaray",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 33.8578,
+"lat": 44.7552,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Armyansk",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 33.6921,
+"lat": 46.1092,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Sudak",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 34.9747,
+"lat": 44.8492,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Bilohirsk",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 34.6039,
+"lat": 45.0568,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Hvardiyske",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 34.0219,
+"lat": 45.1169,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Primorskyi",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 35.4786,
+"lat": 45.112,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Kurman",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 34.3013,
+"lat": 45.5027,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Chornomorske",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 32.6978,
+"lat": 45.5066,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Shcholkine",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 35.8225,
+"lat": 45.4299,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Ichki",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 34.9246,
+"lat": 45.3427,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Haspra",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 34.1125,
+"lat": 44.4363,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Biyuk-Onlar",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 34.1352,
+"lat": 45.2887,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Hresivskyi",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 34.0266,
+"lat": 45.008,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Staryi Krym",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 35.0917,
+"lat": 45.0289,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Mirnoye",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 34.0616,
+"lat": 44.9833,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Hurzuf",
+"kind": "settlement",
+"admin": "АР Крим",
+"lon": 34.2909,
+"lat": 44.5508,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Lviv",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 24.0232,
+"lat": 49.8383,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Drohobych",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 23.5112,
+"lat": 49.352,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Sheptytskyi",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 24.2394,
+"lat": 50.394,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Stryi",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 23.8484,
+"lat": 49.261,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Sambir",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 23.2013,
+"lat": 49.5162,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Boryslav",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 23.4289,
+"lat": 49.29,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Novoyavorivs'k",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 23.5736,
+"lat": 49.9302,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Novyi Rozdil",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 24.1335,
+"lat": 49.4714,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Truskavets",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 23.5037,
+"lat": 49.2807,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Brody",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 25.1461,
+"lat": 50.0885,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Zolochiv",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 24.9038,
+"lat": 49.8074,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Sokal",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 24.2809,
+"lat": 50.4745,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Stebnyk",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 23.552,
+"lat": 49.301,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Vynnyky",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 24.1442,
+"lat": 49.8167,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Mostyska",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 23.1508,
+"lat": 49.7947,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Horodok",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 23.6481,
+"lat": 49.7848,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Mykolayiv",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 23.9779,
+"lat": 49.5255,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Zhovkva",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 23.9735,
+"lat": 50.0575,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Yavoriv",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 23.3835,
+"lat": 49.9377,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Zymna Voda",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 23.8822,
+"lat": 49.8263,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Sosnivka",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 24.2514,
+"lat": 50.2897,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Kamyanka-Buzka",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 24.3445,
+"lat": 50.1065,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Zhydachiv",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 24.1392,
+"lat": 49.3832,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Dubliany",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 24.0864,
+"lat": 49.9041,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Radekhiv",
+"kind": "settlement",
+"admin": "Львівська",
+"lon": 24.6384,
+"lat": 50.2809,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Mykolayiv",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 31.993,
+"lat": 46.9763,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Pervomaysk",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 30.8478,
+"lat": 48.0448,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Pivdennoukrainsk",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 31.1751,
+"lat": 47.8288,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Voznesensk",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 31.336,
+"lat": 47.5622,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Novyi Buh",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 32.5121,
+"lat": 47.6906,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Ochakiv",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 31.545,
+"lat": 46.6147,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Nova Odesa",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 31.7697,
+"lat": 47.3127,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Bashtanka",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 32.4344,
+"lat": 47.4053,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Snihurivka",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 32.8197,
+"lat": 47.0765,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Vradiyivka",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 30.5888,
+"lat": 47.8642,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Kryve Ozero",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 30.347,
+"lat": 47.9476,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Bereznehuvate",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 32.851,
+"lat": 47.3087,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Kazanka",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 32.8306,
+"lat": 47.8269,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Arbuzynka",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 31.317,
+"lat": 47.9079,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Domanivka",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 30.9865,
+"lat": 47.6287,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Veselynove",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 31.2322,
+"lat": 47.3569,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Mishkovo-Pohorilove",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 32.1099,
+"lat": 46.9946,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Oleksandrivka",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 31.2776,
+"lat": 47.6901,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Bratske",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 31.5753,
+"lat": 47.8666,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Yelanets",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 31.8522,
+"lat": 47.6952,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Voskresenske",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 32.1454,
+"lat": 47.0133,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Lysa Hora",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 31.1099,
+"lat": 48.1706,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Berezanka",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 31.3853,
+"lat": 46.8516,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Olshanske",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 31.765,
+"lat": 47.1724,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Kinetspil",
+"kind": "settlement",
+"admin": "Миколаївська",
+"lon": 30.7866,
+"lat": 48.0043,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Odesa",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 30.7438,
+"lat": 46.4857,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Cheremushky",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 30.7115,
+"lat": 46.4325,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Izmayil",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 28.8375,
+"lat": 45.3506,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Chornomors’k",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 30.6553,
+"lat": 46.2991,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Bilhorod-Dnistrovskyi",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 30.3483,
+"lat": 46.1948,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Podilsk",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 29.5307,
+"lat": 47.7499,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Pivdenne",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 31.1018,
+"lat": 46.6247,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Kiliya",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 29.264,
+"lat": 45.4445,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Reni",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 28.2773,
+"lat": 45.4542,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Balta",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 29.6223,
+"lat": 47.936,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Rozdilna",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 30.0709,
+"lat": 46.8548,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Bolhrad",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 28.6181,
+"lat": 45.6779,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Artsyz",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 29.4329,
+"lat": 45.9853,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Velykodolynske",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 30.579,
+"lat": 46.3464,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Lymanka",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 30.6774,
+"lat": 46.3856,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Bilyayivka",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 30.2089,
+"lat": 46.4843,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Ovidiopol",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 30.4375,
+"lat": 46.2472,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Tatarbunary",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 29.6112,
+"lat": 45.8386,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Teplodar",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 30.3226,
+"lat": 46.502,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Berezivka",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 30.9094,
+"lat": 47.2004,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Lyubashivka",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 30.2521,
+"lat": 47.8339,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Nerubayske",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 30.6292,
+"lat": 46.5444,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Dachne",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 30.5475,
+"lat": 46.5823,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Kodyma",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 29.126,
+"lat": 48.1031,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Usatove",
+"kind": "settlement",
+"admin": "Одеська",
+"lon": 30.6495,
+"lat": 46.5289,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Poltava",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 34.5537,
+"lat": 49.5892,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Kremenchuk",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 33.4048,
+"lat": 49.0625,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Horishni Plavni",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 33.6293,
+"lat": 49.0084,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Lubny",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 32.9997,
+"lat": 50.0141,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Myrhorod",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 33.6086,
+"lat": 49.9646,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Hadyach",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 33.997,
+"lat": 50.3691,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Pyryatyn",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 32.5203,
+"lat": 50.2439,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Karlivka",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 35.1349,
+"lat": 49.4555,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Khorol",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 33.2718,
+"lat": 49.7829,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Kotelva",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 34.747,
+"lat": 50.0685,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Lokhvytsya",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 33.2715,
+"lat": 50.3644,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Hrebinka",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 32.4297,
+"lat": 50.1202,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Kobelyaky",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 34.2019,
+"lat": 49.1494,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Zinkiv",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 34.3595,
+"lat": 50.2099,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Hlobyne",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 33.2756,
+"lat": 49.3789,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Rozsoshentsi",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 34.5057,
+"lat": 49.5409,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Reshetylivka",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 34.079,
+"lat": 49.563,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Novi Sanzhary",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 34.315,
+"lat": 49.3338,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Zavodske",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 33.4012,
+"lat": 50.4006,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Dykanka",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 34.522,
+"lat": 49.8259,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Hradyzk",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 33.1394,
+"lat": 49.2394,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Semenivka",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 33.1794,
+"lat": 49.5966,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Chutove",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 35.1575,
+"lat": 49.7141,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Velyka Bahachka",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 33.7201,
+"lat": 49.7982,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Opishnya",
+"kind": "settlement",
+"admin": "Полтавська",
+"lon": 34.6063,
+"lat": 49.9595,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Rivne",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.237,
+"lat": 50.6204,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Varash",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 25.8555,
+"lat": 51.3404,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Dubno",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 25.7624,
+"lat": 50.4075,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Kostopil",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.448,
+"lat": 50.8773,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Sarny",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.6069,
+"lat": 51.339,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Zdolbuniv",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.2482,
+"lat": 50.5221,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Ostroh",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.5211,
+"lat": 50.329,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Berezne",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.7462,
+"lat": 51.0034,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Radyvyliv",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 25.2518,
+"lat": 50.1304,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Dubrovytsya",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.5637,
+"lat": 51.5708,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Volodymyrets",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.1435,
+"lat": 51.4191,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Mlyniv",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 25.6172,
+"lat": 50.5103,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Kvasyliv",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.2594,
+"lat": 50.5623,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Zarichne",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.1308,
+"lat": 51.8139,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Korets",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 27.1579,
+"lat": 50.6192,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Rokytne",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 27.2171,
+"lat": 51.2789,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Hoshcha",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.681,
+"lat": 50.6025,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Zdovbytsia",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.2472,
+"lat": 50.499,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Klesiv",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.8949,
+"lat": 51.3146,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Tynne",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.1849,
+"lat": 50.6014,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Stepan",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.3059,
+"lat": 51.1332,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Orzhiv",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.1191,
+"lat": 50.7523,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Horodyshche",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 26.3657,
+"lat": 50.6397,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Berezove",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 27.3472,
+"lat": 51.5834,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Koloniya Zastav’ye",
+"kind": "settlement",
+"admin": "Рівненська",
+"lon": 27.0333,
+"lat": 50.8167,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Sumy",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 34.7991,
+"lat": 50.9174,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Konotop",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 33.2004,
+"lat": 51.2325,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Shostka",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 33.4728,
+"lat": 51.8643,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Okhtyrka",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 34.8947,
+"lat": 50.3085,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Romny",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 33.4952,
+"lat": 50.7403,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Hlukhiv",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 33.9168,
+"lat": 51.6798,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Krolevets",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 33.3804,
+"lat": 51.5518,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Lebedyn",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 34.4826,
+"lat": 50.5823,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Trostyanets",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 34.9657,
+"lat": 50.4848,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Bilopillia",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 34.3108,
+"lat": 51.1475,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Putyvl",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 33.8689,
+"lat": 51.3353,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Buryn",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 33.8334,
+"lat": 51.1994,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Krasnopillya",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 35.2563,
+"lat": 50.7739,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Yampil’",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 33.7876,
+"lat": 51.9477,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Seredyna-Buda",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 34.0361,
+"lat": 52.1889,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Vorozhba",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 34.2266,
+"lat": 51.1732,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Voronizh",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 33.4594,
+"lat": 51.7757,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Svesa",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 33.9338,
+"lat": 51.9513,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Nedryhailiv",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 33.8785,
+"lat": 50.8359,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Velyka Pysarivka",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 35.483,
+"lat": 50.4233,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Khutir-Mykhaylivskyi",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 33.9453,
+"lat": 52.0477,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Lypova Dolyna",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 33.7915,
+"lat": 50.5629,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Stepanivka",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 34.613,
+"lat": 50.9479,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Mykolaivka",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 34.3737,
+"lat": 50.9414,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Popivka",
+"kind": "settlement",
+"admin": "Сумська",
+"lon": 33.1143,
+"lat": 51.2343,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Ternopil",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.5907,
+"lat": 49.554,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Chortkiv",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.7981,
+"lat": 49.017,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Kremenets",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.7279,
+"lat": 50.0986,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Berezhany",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 24.9369,
+"lat": 49.4458,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Zbarazh",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.7793,
+"lat": 49.6616,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Terebovlia",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.6889,
+"lat": 49.2997,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Buchach",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.395,
+"lat": 49.0623,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Borshchiv",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 26.0317,
+"lat": 48.8032,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Kozova",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.1455,
+"lat": 49.4321,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Zalishchyky",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.7317,
+"lat": 48.641,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Lanivtsi",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 26.0905,
+"lat": 49.861,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Velyka Berezovytsya",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.6123,
+"lat": 49.4987,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Pidvolochysk",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 26.144,
+"lat": 49.5313,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Pochayiv",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.5093,
+"lat": 50.0041,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Husiatyn",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 26.2046,
+"lat": 49.0712,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Khorostkiv",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.9196,
+"lat": 49.2139,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Zboriv",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.1402,
+"lat": 49.6649,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Kopychyntsi",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.9116,
+"lat": 49.103,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Monastyryska",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.1715,
+"lat": 49.0906,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Shumsk",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 26.1179,
+"lat": 50.1178,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Skala-Podilska",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 26.2006,
+"lat": 48.8501,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Skalat",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.976,
+"lat": 49.4254,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Belaya",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.7706,
+"lat": 49.029,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Melnytsya-Podilska",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 26.1666,
+"lat": 48.6082,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Mykulyntsi",
+"kind": "settlement",
+"admin": "Тернопільська",
+"lon": 25.6069,
+"lat": 49.3919,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Kharkiv",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.2548,
+"lat": 49.9818,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Lozova",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.3141,
+"lat": 48.8907,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Izyum",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 37.2768,
+"lat": 49.207,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Chuhuyiv",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.6865,
+"lat": 49.8354,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Zlatopil",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.2185,
+"lat": 49.3765,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Kupyansk",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 37.6158,
+"lat": 49.71,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Balakliya",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.8443,
+"lat": 49.456,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Pisochyn",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.1026,
+"lat": 49.9516,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Berestyn",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 35.4449,
+"lat": 49.3776,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Merefa",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.0567,
+"lat": 49.8211,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Liubotyn",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 35.9291,
+"lat": 49.9469,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Kivsharivka",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 37.6775,
+"lat": 49.6303,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Bohodukhiv",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 35.5237,
+"lat": 50.1615,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Vovchansk",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.9411,
+"lat": 50.2908,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Derhachi",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.1209,
+"lat": 50.1079,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Slobozhanske",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.5217,
+"lat": 49.5905,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Zmiyiv",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.3621,
+"lat": 49.6969,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Solonytsivka",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.0346,
+"lat": 49.9968,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Vysokyi",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.1238,
+"lat": 49.8942,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Nova Vodolaha",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 35.8601,
+"lat": 49.7188,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Valky",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 35.6139,
+"lat": 49.837,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Pokotylivka",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.1751,
+"lat": 49.9134,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Andriyivka",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.6264,
+"lat": 49.5354,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Bezliudivka",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.2835,
+"lat": 49.8679,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Donets",
+"kind": "settlement",
+"admin": "Харківська",
+"lon": 36.566,
+"lat": 49.5076,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Kherson",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 32.6146,
+"lat": 46.6369,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Nova Kakhovka",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 33.3559,
+"lat": 46.7597,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Kakhovka",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 33.4786,
+"lat": 46.816,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Oleshky",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 32.7243,
+"lat": 46.6255,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Henichesk",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 34.8086,
+"lat": 46.1682,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Skadovsk",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 32.9098,
+"lat": 46.1131,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Hola Prystan",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 32.5241,
+"lat": 46.5297,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Antonivka",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 32.7306,
+"lat": 46.6767,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Beryslav",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 33.4266,
+"lat": 46.8385,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Novotroyitske",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 34.3325,
+"lat": 46.3509,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Novooleksiyivka",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 34.6458,
+"lat": 46.23,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Tavriysk",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 33.4166,
+"lat": 46.7543,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Chaplynka",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 33.5409,
+"lat": 46.3645,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Bilozerka",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 32.4445,
+"lat": 46.6265,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Kalanchak",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 33.2906,
+"lat": 46.255,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Chornobaivka",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 32.5451,
+"lat": 46.6964,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Velyka Lepetykha",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 33.9315,
+"lat": 47.1714,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Nova Zburivka",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 32.4528,
+"lat": 46.4546,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Komyshany",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 32.5034,
+"lat": 46.6399,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Nova Mayachka",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 33.2243,
+"lat": 46.5994,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Velyka Oleksandrivka",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 33.2906,
+"lat": 47.3189,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Hornostayivka",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 33.7299,
+"lat": 47.0117,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Novovorontsovka",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 33.9232,
+"lat": 47.505,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Zelenivka",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 32.657,
+"lat": 46.7172,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Novofedorivka",
+"kind": "settlement",
+"admin": "Херсонська",
+"lon": 32.3177,
+"lat": 46.1748,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Khmelnytskyi",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 26.9794,
+"lat": 49.4183,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Kamyanets-Podilskyi",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 26.5852,
+"lat": 48.6788,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Shepetivka",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 27.0652,
+"lat": 50.1812,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Netishyn",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 26.6487,
+"lat": 50.3286,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Slavuta",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 26.8661,
+"lat": 50.2961,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Starokostyantyniv",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 27.2123,
+"lat": 49.7552,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Polonne",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 27.5086,
+"lat": 50.1194,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Krasyliv",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 26.9721,
+"lat": 49.6538,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Volochysk",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 26.2068,
+"lat": 49.5361,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Iziaslav",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 26.8248,
+"lat": 50.1198,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Horodok",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 26.5636,
+"lat": 49.1721,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Dunayivtsi",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 26.8482,
+"lat": 48.887,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Letychiv",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 27.6189,
+"lat": 49.3801,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Derazhnya",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 27.4291,
+"lat": 49.2692,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Yarmolyntsi",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 26.8344,
+"lat": 49.1927,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Poninka",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 27.5282,
+"lat": 50.1841,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Teofipol",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 26.4204,
+"lat": 49.8389,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Vinkivtsi",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 27.2313,
+"lat": 49.034,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Makiv",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 26.6814,
+"lat": 48.7946,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Stara Synyava",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 27.615,
+"lat": 49.5971,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Bilohirya",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 26.4144,
+"lat": 49.9989,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Chemerivtsi",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 26.34,
+"lat": 49.0091,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Nova Ushytsya",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 27.2711,
+"lat": 48.837,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Hrytsiv",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 27.2169,
+"lat": 49.9719,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Novoselytsia",
+"kind": "settlement",
+"admin": "Хмельницька",
+"lon": 27.5195,
+"lat": 50.0703,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Cherkasy",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 32.0574,
+"lat": 49.4445,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Uman",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 30.2194,
+"lat": 48.7501,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Smila",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 31.8843,
+"lat": 49.233,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Zolotonosha",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 32.0364,
+"lat": 49.6693,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Kaniv",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 31.47,
+"lat": 49.7519,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Korsun-Shevchenkivskyi",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 31.2517,
+"lat": 49.4182,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Shpola",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 31.3926,
+"lat": 49.0129,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Zvenyhorodka",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 30.9607,
+"lat": 49.0776,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Bahacheve",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 31.0466,
+"lat": 49.012,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Horodyshche",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 31.4403,
+"lat": 49.2911,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Talne",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 30.6965,
+"lat": 48.8889,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Zhashkiv",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 30.0989,
+"lat": 49.2459,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Kamyanka",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 32.1017,
+"lat": 49.0395,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Khrystynivka",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 29.9688,
+"lat": 48.8128,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Sloboda",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 32.1574,
+"lat": 49.3728,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Chyhyryn",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 32.6608,
+"lat": 49.0804,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Monastyryshche",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 29.8099,
+"lat": 48.9949,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Bilozirya",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 31.8936,
+"lat": 49.301,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Ruska Poliana",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 31.9201,
+"lat": 49.417,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Lysyanka",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 30.8278,
+"lat": 49.2505,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Mankivka",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 30.3363,
+"lat": 48.9639,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Chornobay",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 32.3236,
+"lat": 49.6707,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Drabiv",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 32.1503,
+"lat": 49.9589,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Katerynopil",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 30.9719,
+"lat": 48.9456,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Helmiaziv",
+"kind": "settlement",
+"admin": "Черкаська",
+"lon": 31.8358,
+"lat": 49.8217,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Chernihiv",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 31.2866,
+"lat": 51.5054,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Nizhyn",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 31.8884,
+"lat": 51.0477,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Pryluky",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 32.3838,
+"lat": 50.5953,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Masany",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 31.2313,
+"lat": 51.5332,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Bakhmach",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 32.8346,
+"lat": 51.1814,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Novhorod-Siverskyi",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 33.2634,
+"lat": 52.0068,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Koryukivka",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 32.2475,
+"lat": 51.7746,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Nosivka",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 31.5803,
+"lat": 50.938,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Horodnia",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 31.5963,
+"lat": 51.8913,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Mena",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 32.2136,
+"lat": 51.5221,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Snovsk",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 31.9425,
+"lat": 51.8167,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Bobrovytsia",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 31.382,
+"lat": 50.7456,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Ichnia",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 32.3913,
+"lat": 50.8591,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Borzna",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 32.4269,
+"lat": 51.2534,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Sosnytsia",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 32.4999,
+"lat": 51.5239,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Varva",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 32.7227,
+"lat": 50.4986,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Kozelets",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 31.1166,
+"lat": 50.9121,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Desna",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 30.7668,
+"lat": 50.9274,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Ladan",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 32.5842,
+"lat": 50.5183,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Ripky",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 31.0858,
+"lat": 51.8017,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Semenivka",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 32.5818,
+"lat": 52.1786,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Oster",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 30.8773,
+"lat": 50.9497,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Talalaivka",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 33.1417,
+"lat": 50.8429,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Berezna",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 31.7874,
+"lat": 51.5782,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Korop",
+"kind": "settlement",
+"admin": "Чернігівська",
+"lon": 32.9522,
+"lat": 51.5667,
+"rank": 24,
+"aliases": []
+},
+{
+"name": "Chernivtsi",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 25.9324,
+"lat": 48.2904,
+"rank": 0,
+"aliases": []
+},
+{
+"name": "Storozhynets",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 25.7214,
+"lat": 48.1594,
+"rank": 1,
+"aliases": []
+},
+{
+"name": "Novodnistrovsk",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 27.4366,
+"lat": 48.5832,
+"rank": 2,
+"aliases": []
+},
+{
+"name": "Krasnoyilsk",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 25.56,
+"lat": 48.0187,
+"rank": 3,
+"aliases": []
+},
+{
+"name": "Hlyboka",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 25.9284,
+"lat": 48.0876,
+"rank": 4,
+"aliases": []
+},
+{
+"name": "Oprysheny",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 26.027,
+"lat": 48.0533,
+"rank": 5,
+"aliases": []
+},
+{
+"name": "Cherepkivtsi",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 25.9643,
+"lat": 48.0156,
+"rank": 6,
+"aliases": []
+},
+{
+"name": "Khotyn",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 26.4898,
+"lat": 48.5055,
+"rank": 7,
+"aliases": []
+},
+{
+"name": "Sokyryany",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 27.4114,
+"lat": 48.4491,
+"rank": 8,
+"aliases": []
+},
+{
+"name": "Mahala",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 26.0425,
+"lat": 48.2941,
+"rank": 9,
+"aliases": []
+},
+{
+"name": "Chahor",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 25.9939,
+"lat": 48.2433,
+"rank": 10,
+"aliases": []
+},
+{
+"name": "Zastavna",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 25.8426,
+"lat": 48.5214,
+"rank": 11,
+"aliases": []
+},
+{
+"name": "Novoselytsya",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 26.2677,
+"lat": 48.2181,
+"rank": 12,
+"aliases": []
+},
+{
+"name": "Berehomet",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 25.3303,
+"lat": 48.1715,
+"rank": 13,
+"aliases": []
+},
+{
+"name": "Kelmentsi",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 26.8328,
+"lat": 48.4664,
+"rank": 14,
+"aliases": []
+},
+{
+"name": "Kamyanka",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 25.8996,
+"lat": 48.0279,
+"rank": 15,
+"aliases": []
+},
+{
+"name": "Klishkivtsi",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 26.2523,
+"lat": 48.4234,
+"rank": 16,
+"aliases": []
+},
+{
+"name": "Kitsman",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 25.7611,
+"lat": 48.4387,
+"rank": 17,
+"aliases": []
+},
+{
+"name": "Yizhivtsi",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 25.6463,
+"lat": 48.0253,
+"rank": 18,
+"aliases": []
+},
+{
+"name": "Mamayvtsi",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 25.8275,
+"lat": 48.3472,
+"rank": 19,
+"aliases": []
+},
+{
+"name": "Ispas",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 25.2694,
+"lat": 48.2988,
+"rank": 20,
+"aliases": []
+},
+{
+"name": "Marshyntsi",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 26.2993,
+"lat": 48.2119,
+"rank": 21,
+"aliases": []
+},
+{
+"name": "Tarasivtsi",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 26.3644,
+"lat": 48.2056,
+"rank": 22,
+"aliases": []
+},
+{
+"name": "Vashkivtsi",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 25.5175,
+"lat": 48.3839,
+"rank": 23,
+"aliases": []
+},
+{
+"name": "Chudei",
+"kind": "settlement",
+"admin": "Чернівецька",
+"lon": 25.6221,
+"lat": 48.051,
+"rank": 24,
+"aliases": []
+}
+]

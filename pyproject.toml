@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geomodule"
+version = "0.3.0"
+description = "Геомодуль для LLM-агентів: сцена, довідник, набори даних і шари місцевості району; MCP, HTTP і Python"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.5.3",
+    "shapely>=2.2.0",
+    "pyproj>=3.8.0",
+    "duckdb>=1.5.3",
+    "rasterio>=1.5.2",
+    "scipy>=1.18.1",
+    "httpx>=0.28.1",
+    "pillow>=12.3.0",     # geo/tables.py: PNG щільності
+]
+
+[project.optional-dependencies]
+server = ["fastapi>=0.143.0", "uvicorn>=0.54.0", "mcp>=2.3.0"]
+agent = ["anthropic>=1.12.1"]
+
+[project.scripts]
+geo-mcp = "geo.mcp_server:main"
+
+[tool.setuptools]
+packages = ["geo", "geo.layers"]
