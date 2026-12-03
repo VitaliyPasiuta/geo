@@ -91,6 +91,22 @@ class Tools(unittest.TestCase):
         self.assertEqual(len(pr["samples"]), 20)
         self.assertTrue(any(c["bridge"] for c in pr["crossings"]))
 
+    def test_route_follows_roads(self):
+        r = ok("route", a=[37.051, 48.01], b=[37.05, 48.08], name="до складу")       # уздовж дороги N–S, через міст над балкою
+        self.assertAlmostEqual(r["length_km"], 7.78, delta=0.05)
+        self.assertEqual((r["bridges"], [c["class"] for c in r["classes"]], r["snap_m"][1]), (1, ["track"], 0))
+        self.assertAlmostEqual(r["snap_m"][0], 74, delta=3)                             # точка збоку прив'язана до дороги
+        self.assertEqual(r["sources"][0]["layer"], "roads")
+        line = S.store.get(r["id"])
+        self.assertEqual((line.kind, line.name, line.geom.geom_type), ("route", "до складу", "LineString"))
+        self.assertTrue(all(abs(x - 37.05) < 1e-6 for x, _ in line.geom.coords))        # лінія йде дорогою, а не навпростець
+        self.assertEqual(ok("profile", target=r["id"], n=5)["line"], r["id"])           # маршрут — звичайна лінія сцени
+        same = ok("route", a=[37.05, 48.04], b=[37.05, 48.06])                          # обидві точки на одному відрізку дороги
+        self.assertAlmostEqual(same["length_km"], 2.22, delta=0.03)
+        # дороги N–S і W–E у фікстурі перетинаються без спільної вершини: шляху немає — помилка, а не пряма лінія
+        self.assertIn("не з'єднані", S.call("route", {"a": [37.05, 48.01], "b": [37.09, 48.09]})["error"])
+        self.assertIn("mode", S.call("route", {"a": [37.05, 48.01], "b": [37.05, 48.08], "mode": "fly"})["error"])
+
     def test_errors(self):
         self.assertIn("поза районом", S.call("terrain", {"target": [36.5, 48.05]})["error"])
         self.assertIn("не полігон", S.call("select", {"within": [37.05, 48.05], "cover": ["ліс"]})["error"])

@@ -52,7 +52,7 @@ app.include_router(router)   # /api/geo/*
 ## Інструменти
 
 `info`, `locate`, `shape`, `derive`, `combine`, `relate`, `find`, `collect`, `pick`, `remove`, `describe`, `show`,
-`load`, `aggregate`, `terrain`, `select`, `features`, `visibility`, `sightline`, `profile`.
+`load`, `aggregate`, `terrain`, `select`, `features`, `visibility`, `sightline`, `profile`, `route`.
 У MCP вони мають префікс `geo_`; описи й схеми — у `geo/mcp_server.py`.
 
 ## Дані

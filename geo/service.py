@@ -23,7 +23,7 @@ from .tables import Tables
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = ("locate", "shape", "derive", "combine", "relate", "find", "aggregate", "describe", "show", "load",
-         "info", "terrain", "select", "features", "visibility", "sightline", "profile", "collect", "pick", "remove")
+         "info", "terrain", "select", "features", "visibility", "sightline", "profile", "route", "collect", "pick", "remove")
 LAYERS = ("roads", "water", "places")
 VECTOR_LAYERS = ("roads", "rail", "power", "water", "landuse", "places", "buildings")
 ASPECTS = {"cover": ("cover",), "relief": ("dem",), "water": ("water", "water_seasonality"), "soil": ("soil_clay",), "roads": ("roads",)}
@@ -761,6 +761,16 @@ class GeoService:
         for p in out["key_points"] + out.get("crossings", []):
             p["ref"] = f"{lid}@{p['dist_m']}"
         return {"line": lid, **out, "overlays": self._overlays(lid, g)}
+
+    def route(self, a, b, mode="drive", name=None) -> dict:
+        from .layers import roads
+        r = R.require()
+        pa, pb = self._loc(a), self._loc(b)
+        for p in (pa, pb):
+            r.check(*p)
+        res = roads.route(r, pa, pb, mode)
+        obj = self._put(res.pop("geometry"), name=name or "маршрут дорогами", kind="route", origin=f"route({a} → {b}, {mode})")
+        return {"id": obj["id"], "length_km": obj.get("length_km"), **res, "sources": [r.source("roads")]}
 
     OVERLAY_TOL_M = 10.0   # лінійні об'єкти, що лежать на лінії (шматки того самого маршруту), шукаємо в цій смузі
 
