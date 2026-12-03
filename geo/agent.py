@@ -237,11 +237,12 @@ def _run(svc, mcp, name: str, args: dict) -> str:
 
 
 def ask(svc, question: str, selected=None, mcp=None, scene: dict | None = None, before=None, skip=frozenset(),
-        llm: dict | None = None, session: str = "") -> dict:
+        llm: dict | None = None, session: str = "", rules: str = "") -> dict:
     """svc — GeoService сервера; mcp — MCPServer з інструментами (за замовчуванням лише geo_*); scene — додаткові поля блоку <scene>;
     before — виклик перед ходом (напр. прив'язати стан споживача до його інструментів); skip — імена інструментів, яких агент не бачить.
     llm — модель і ключ лише на цей запит замість профілю: {"kind": "anthropic" | "openai", "model", "key", "base_url" (для openai)};
-    ключ ніде не зберігається й не потрапляє в журнал чи текст помилки. session — чия це розмова: історії сеансів не змішуються."""
+    ключ ніде не зберігається й не потрапляє в журнал чи текст помилки. session — чия це розмова: історії сеансів не змішуються.
+    rules — правила споживача для його інструментів (mcp): дописуються до системних правил."""
     if not llm and not has_credentials():
         return {"error": f"немає ключа для моделі «{PROFILES[_profile]['label']}»",
                 "hint": f"export {PROFILES[_profile]['key_env']}=… і перезапустіть сервер, або перемкніть модель"}
@@ -251,7 +252,7 @@ def ask(svc, question: str, selected=None, mcp=None, scene: dict | None = None, 
     _before.clear()
     _before.update(svc.store.ids())
     if p["kind"] == "openai":
-        return _ask_openai(svc, question, selected, mcp or default_mcp(), scene, before, skip, p, session, own=bool(llm))
+        return _ask_openai(svc, question, selected, mcp or default_mcp(), scene, before, skip, p, session, bool(llm), rules)
     import anthropic
     mcp = mcp or default_mcp()
     if before:
@@ -264,7 +265,7 @@ def ask(svc, question: str, selected=None, mcp=None, scene: dict | None = None, 
         try:
             client = anthropic.Anthropic(api_key=p["key"] or None)   # None → ключ із типових змінних SDK
             for _ in range(MAX_TURNS):
-                resp = client.messages.create(model=p["model"], max_tokens=8000, system=SYSTEM, tools=tools(mcp, frozenset(skip)),
+                resp = client.messages.create(model=p["model"], max_tokens=8000, system=SYSTEM + rules, tools=tools(mcp, frozenset(skip)),
                                               messages=hist, thinking={"type": "adaptive"})
                 hist.append({"role": "assistant", "content": resp.content})
                 if resp.stop_reason != "tool_use":
@@ -283,7 +284,7 @@ def ask(svc, question: str, selected=None, mcp=None, scene: dict | None = None, 
 
 # ---------- OpenAI-сумісний провайдер (OpenAI, OpenRouter, vLLM, Ollama): kind="openai" ----------
 # shortcut: простий цикл без стрімінгу
-def _ask_openai(svc, question, selected, mcp, scene, before, skip, p: dict, session: str, own: bool) -> dict:
+def _ask_openai(svc, question, selected, mcp, scene, before, skip, p: dict, session: str, own: bool, rules: str) -> dict:
     import httpx
     base, key = p["base_url"].rstrip("/"), p["key"]
     fns = [{"type": "function", "function": {"name": t["name"], "description": t["description"], "parameters": t["input_schema"]}}
@@ -299,7 +300,7 @@ def _ask_openai(svc, question, selected, mcp, scene, before, skip, p: dict, sess
     with _lock:
         hist = _messages(session, p)
         if not hist:
-            hist.append({"role": "system", "content": SYSTEM})
+            hist.append({"role": "system", "content": SYSTEM + rules})
         start = len(hist)
         block = json.dumps(_scene(svc, selected, scene), ensure_ascii=False, default=str)
         hist.append({"role": "user", "content": f"<scene>{block}</scene>\n\n{question}"})

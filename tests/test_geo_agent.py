@@ -123,9 +123,10 @@ class OwnModelTest(unittest.TestCase):
 
     def test_own_key_goes_only_to_the_chosen_provider(self):
         with self.provider(self.said("готово")), mock.patch.dict(os.environ, {"GEO_LLM_PROVIDER_ORDER": "x"}):
-            out = G.ask(self.svc, "питання", llm=self.LLM, session="alice")
+            out = G.ask(self.svc, "питання", llm=self.LLM, session="alice", rules="\nПравило споживача.")
         self.assertEqual((out["answer"], out["model"]), ("готово", "m-1"))
         req = self.sent[0]
+        self.assertTrue(req["json"]["messages"][0]["content"].endswith("Правило споживача."))   # правила споживача — у системному промпті
         self.assertEqual((req["url"], req["headers"]), ("https://llm.example/v1/chat/completions", {"Authorization": "Bearer " + self.KEY}))
         self.assertEqual(req["json"]["model"], "m-1")
         self.assertFalse({"max_tokens", "temperature", "provider"} & set(req["json"]))   # налаштування профілю сервера сюди не йдуть
