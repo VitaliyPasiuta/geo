@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "geomodule"
-version = "0.3.0"
+version = "0.3.1"
 description = "Геомодуль для LLM-агентів: сцена, довідник, набори даних і шари місцевості району; MCP, HTTP і Python"
 readme = "README.md"
 license = "MIT"

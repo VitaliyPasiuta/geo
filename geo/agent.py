@@ -4,6 +4,8 @@
 geo_* виконуються напряму в GeoService (сцена сервера), решта — через MCPServer.call_tool.
 Назовні йде лише запит до моделі: текст питання, стан сцени без координат і рядків даних, відповіді інструментів (числа, id, назви).
 Моделі — профілі PROFILES (перемикаються з UI через set_profile); кожен профіль має свій ключ і протокол провайдера.
+Споживач може передати модель і ключ на один запит (ask(llm=...)): тоді профіль і змінні середовища не використовуються,
+а ключ ніде не зберігається. Розмови ведуться окремо на кожен сеанс (ask(session=...)).
 """
 from __future__ import annotations
 import asyncio
@@ -69,8 +71,23 @@ SYSTEM = """Ти — геомодуль: відповідаєш на довіл�
 Кожне повідомлення користувача починається з блоку <scene>: район і його шари з роками, набори даних, шари карти,
 об'єкти на карті та selected — об'єкти, які користувач виділив. «Ця зона», «тут», «звідси» означають виділене."""
 
-_history: list = []
+_sessions: dict = {}   # сеанс → {"llm": (протокол, адреса, модель), "msgs": історія}; ключів тут немає
 _lock = threading.Lock()
+
+
+def _messages(session: str, p: dict) -> list:
+    """Історія розмови сеансу. Інший провайдер чи модель починають її заново: формати історій несумісні."""
+    ident = (p["kind"], p.get("base_url"), p["model"])
+    s = _sessions.setdefault(session, {})
+    if s.get("llm") != ident:
+        s.update(llm=ident, msgs=[])
+    return s["msgs"]
+
+
+def _hint(e: Exception, key: str | None) -> str:
+    """Текст збою провайдера для UI — без ключа: частина провайдерів повторює його в повідомленні про помилку."""
+    text = str(e)
+    return (text.replace(key, "…") if key else text)[:300]
 
 
 def has_credentials(pid: str | None = None) -> bool:
@@ -95,15 +112,17 @@ def set_profile(pid: str) -> dict:
         raise ValueError(f"невідома модель {pid!r}; доступні: {', '.join(PROFILES)}")
     with _lock:
         _profile = pid
-        _history.clear()
-        _oa_history.clear()
+        _sessions.clear()
     return status()
 
 
-def reset() -> None:
+def reset(session: str | None = None) -> None:
+    """Почати розмову заново: одного сеансу або, без аргументу, усіх."""
     with _lock:
-        _history.clear()
-        _oa_history.clear()
+        if session is None:
+            _sessions.clear()
+        else:
+            _sessions.pop(session, None)
 
 
 @functools.cache
@@ -217,83 +236,85 @@ def _run(svc, mcp, name: str, args: dict) -> str:
     return text
 
 
-def ask(svc, question: str, selected=None, mcp=None, scene: dict | None = None, before=None, skip=frozenset()) -> dict:
+def ask(svc, question: str, selected=None, mcp=None, scene: dict | None = None, before=None, skip=frozenset(),
+        llm: dict | None = None, session: str = "") -> dict:
     """svc — GeoService сервера; mcp — MCPServer з інструментами (за замовчуванням лише geo_*); scene — додаткові поля блоку <scene>;
-    before — виклик перед ходом (напр. прив'язати стан споживача до його інструментів); skip — імена інструментів, яких агент не бачить."""
-    if not has_credentials():
+    before — виклик перед ходом (напр. прив'язати стан споживача до його інструментів); skip — імена інструментів, яких агент не бачить.
+    llm — модель і ключ лише на цей запит замість профілю: {"kind": "anthropic" | "openai", "model", "key", "base_url" (для openai)};
+    ключ ніде не зберігається й не потрапляє в журнал чи текст помилки. session — чия це розмова: історії сеансів не змішуються."""
+    if not llm and not has_credentials():
         return {"error": f"немає ключа для моделі «{PROFILES[_profile]['label']}»",
                 "hint": f"export {PROFILES[_profile]['key_env']}=… і перезапустіть сервер, або перемкніть модель"}
+    p = llm or {**PROFILES[_profile], "key": os.environ.get(PROFILES[_profile]["key_env"])}
     _seen.clear()
     _shown.clear()
     _before.clear()
     _before.update(svc.store.ids())
-    if PROFILES[_profile]["kind"] == "openai":
-        return _ask_openai(svc, question, selected, mcp or default_mcp(), scene, before, skip)
+    if p["kind"] == "openai":
+        return _ask_openai(svc, question, selected, mcp or default_mcp(), scene, before, skip, p, session, own=bool(llm))
     import anthropic
     mcp = mcp or default_mcp()
     if before:
         before()
     with _lock:
-        start = len(_history)
+        hist = _messages(session, p)
+        start = len(hist)
         block = json.dumps(_scene(svc, selected, scene), ensure_ascii=False, default=str)
-        _history.append({"role": "user", "content": f"<scene>{block}</scene>\n\n{question}"})
+        hist.append({"role": "user", "content": f"<scene>{block}</scene>\n\n{question}"})
         try:
-            client = anthropic.Anthropic(api_key=os.environ.get(PROFILES["claude"]["key_env"]) or None)   # None → ключ із типових змінних SDK
+            client = anthropic.Anthropic(api_key=p["key"] or None)   # None → ключ із типових змінних SDK
             for _ in range(MAX_TURNS):
-                resp = client.messages.create(model=model(), max_tokens=8000, system=SYSTEM, tools=tools(mcp, frozenset(skip)),
-                                              messages=_history, thinking={"type": "adaptive"})
-                _history.append({"role": "assistant", "content": resp.content})
+                resp = client.messages.create(model=p["model"], max_tokens=8000, system=SYSTEM, tools=tools(mcp, frozenset(skip)),
+                                              messages=hist, thinking={"type": "adaptive"})
+                hist.append({"role": "assistant", "content": resp.content})
                 if resp.stop_reason != "tool_use":
                     break
-                _history.append({"role": "user", "content": [
+                hist.append({"role": "user", "content": [
                     {"type": "tool_result", "tool_use_id": b.id, "content": _run(svc, mcp, b.name, b.input)}
                     for b in resp.content if b.type == "tool_use"]})
         except anthropic.APIError as e:
-            del _history[start:]   # обірваний хід (tool_use без tool_result) зламав би наступний запит
-            return {"error": f"модель недоступна: {type(e).__name__}", "hint": str(e)[:300]}
+            del hist[start:]   # обірваний хід (tool_use без tool_result) зламав би наступний запит
+            return {"error": f"модель недоступна: {type(e).__name__}", "hint": _hint(e, p["key"])}
         text = "\n".join(b.text for b in resp.content if b.type == "text").strip()
         if resp.stop_reason == "tool_use":
             text = f"Зупинився після {MAX_TURNS} кроків, не дійшовши до відповіді. Спробуйте вужчий запит."
-        return _finish(svc, {"answer": text or "Модель не дала текстової відповіді.", "model": model(), "stop": resp.stop_reason})
+        return _finish(svc, {"answer": text or "Модель не дала текстової відповіді.", "model": p["model"], "stop": resp.stop_reason})
 
 
-# ---------- OpenAI-сумісний провайдер (OpenRouter, vLLM, Ollama): профілі kind="openai" ----------
-# shortcut: простий цикл без стрімінгу; історія окрема від Messages API
-_oa_history: list = []
-
-
-def _ask_openai(svc, question, selected, mcp, scene, before, skip) -> dict:
+# ---------- OpenAI-сумісний провайдер (OpenAI, OpenRouter, vLLM, Ollama): kind="openai" ----------
+# shortcut: простий цикл без стрімінгу
+def _ask_openai(svc, question, selected, mcp, scene, before, skip, p: dict, session: str, own: bool) -> dict:
     import httpx
-    p = PROFILES[_profile]
-    base, key = p["base_url"].rstrip("/"), os.environ.get(p["key_env"])
+    base, key = p["base_url"].rstrip("/"), p["key"]
     fns = [{"type": "function", "function": {"name": t["name"], "description": t["description"], "parameters": t["input_schema"]}}
            for t in tools(mcp, frozenset(skip))]
-    extra = {}
-    if os.environ.get("GEO_LLM_PROVIDER_ORDER"):   # OpenRouter: закріпити провайдерів
+    # модель споживача (own): параметри генерації лишаються типовими — не кожна модель приймає max_tokens і temperature
+    extra = {} if own else {"max_tokens": 4000, "temperature": 0}
+    if not own and os.environ.get("GEO_LLM_PROVIDER_ORDER"):   # OpenRouter: закріпити провайдерів
         extra["provider"] = {"order": os.environ["GEO_LLM_PROVIDER_ORDER"].split(","), "allow_fallbacks": False}
-    if os.environ.get("GEO_LLM_REASONING", "").lower() in ("0", "false", "off"):
+    if not own and os.environ.get("GEO_LLM_REASONING", "").lower() in ("0", "false", "off"):
         extra["reasoning"] = {"enabled": False}
     if before:
         before()
     with _lock:
-        if not _oa_history:
-            _oa_history.append({"role": "system", "content": SYSTEM})
-        start = len(_oa_history)
+        hist = _messages(session, p)
+        if not hist:
+            hist.append({"role": "system", "content": SYSTEM})
+        start = len(hist)
         block = json.dumps(_scene(svc, selected, scene), ensure_ascii=False, default=str)
-        _oa_history.append({"role": "user", "content": f"<scene>{block}</scene>\n\n{question}"})
+        hist.append({"role": "user", "content": f"<scene>{block}</scene>\n\n{question}"})
         msg, finish = {}, None
         try:
             with httpx.Client(timeout=httpx.Timeout(180, connect=10)) as c:
                 for _ in range(MAX_TURNS):
                     r = c.post(f"{base}/chat/completions", headers={"Authorization": f"Bearer {key}"} if key else {},
-                               json={"model": model(), "messages": _oa_history, "tools": fns, "tool_choice": "auto",
-                                     "max_tokens": 4000, "temperature": 0, **extra})
+                               json={"model": p["model"], "messages": hist, "tools": fns, "tool_choice": "auto", **extra})
                     if r.status_code >= 400:
-                        raise RuntimeError(f"{r.status_code}: {r.text[:300]}")
+                        raise RuntimeError(f"{r.status_code}: {r.text}")
                     ch = r.json()["choices"][0]
                     msg, finish = ch["message"], ch.get("finish_reason")
                     calls = msg.get("tool_calls") or []
-                    _oa_history.append({"role": "assistant", "content": msg.get("content") or "", **({"tool_calls": calls} if calls else {})})
+                    hist.append({"role": "assistant", "content": msg.get("content") or "", **({"tool_calls": calls} if calls else {})})
                     if not calls:
                         break
                     for tc in calls:
@@ -303,12 +324,12 @@ def _ask_openai(svc, question, selected, mcp, scene, before, skip) -> dict:
                             out = json.dumps({"error": f"аргументи не JSON: {e}"}, ensure_ascii=False)
                         else:
                             out = _run(svc, mcp, tc["function"]["name"], args)
-                        _oa_history.append({"role": "tool", "tool_call_id": tc["id"], "content": out})
+                        hist.append({"role": "tool", "tool_call_id": tc["id"], "content": out})
         except Exception as e:  # noqa: BLE001 — збій провайдера показуємо в UI, а не 500
-            del _oa_history[start:]
-            return {"error": f"модель недоступна: {type(e).__name__}", "hint": str(e)[:300]}
+            del hist[start:]
+            return {"error": f"модель недоступна: {type(e).__name__}", "hint": _hint(e, key)}
         text = (msg.get("content") or "").strip()
         if msg.get("tool_calls"):
             text = f"Зупинився після {MAX_TURNS} кроків, не дійшовши до відповіді. Спробуйте вужчий запит."
             finish = "tool_use"   # обірваний хід: _finish не прибирає
-        return _finish(svc, {"answer": text or "Модель не дала текстової відповіді.", "model": model(), "stop": finish})
+        return _finish(svc, {"answer": text or "Модель не дала текстової відповіді.", "model": p["model"], "stop": finish})
