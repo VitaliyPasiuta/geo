@@ -1,13 +1,23 @@
-"""HTTP-обгортка геоядра: /api/geo/* (MCP-інструменти та браузерний UI ходять сюди; стан живе в процесі сервера)."""
+"""HTTP-обгортка геоядра: /api/geo/* (MCP-інструменти та браузерний UI ходять сюди; стан живе в процесі сервера).
+
+?session=<id> на маршрутах сцени — окрема сцена сеансу (GeoService.session); без нього — спільна.
+GEO_TOKEN задано → без токена в Authorization відповідь 401 (geo.access)."""
 from __future__ import annotations
 import threading
 from typing import Optional
-from fastapi import APIRouter, Body, HTTPException
+from fastapi import APIRouter, Body, Depends, Header, HTTPException
 from fastapi.responses import Response
+from . import access
 from .layers import region as R
 from .service import GeoService, TOOLS
 
-router = APIRouter(prefix="/api/geo")
+
+def _auth(authorization: str = Header("")):
+    if not access.allowed(authorization):
+        raise HTTPException(401, "потрібен токен геомодуля", headers={"WWW-Authenticate": 'Basic realm="geo", charset="UTF-8"'})
+
+
+router = APIRouter(prefix="/api/geo", dependencies=[Depends(_auth)])
 _SVC: Optional[GeoService] = None
 _SVC_LOCK = threading.Lock()
 
@@ -20,16 +30,23 @@ def service() -> GeoService:
         return _SVC
 
 
+def _svc(session: str = "") -> GeoService:
+    try:
+        return service().session(session)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 @router.post("/call/{tool}")
-def call(tool: str, params: Optional[dict] = Body(None), src: str = "mcp"):
+def call(tool: str, params: Optional[dict] = Body(None), src: str = "mcp", session: str = ""):
     if tool not in TOOLS:
         raise HTTPException(404, f"невідомий інструмент {tool}; доступні: {', '.join(TOOLS)}")
-    return service().call(tool, params, src)
+    return _svc(session).call(tool, params, src)
 
 
 @router.get("/info")
-def info():
-    out = service()._call("info")      # без запису в журнал кроків: UI питає це часто
+def info(session: str = ""):
+    out = _svc(session)._call("info")      # без запису в журнал кроків: UI питає це часто
     reg = R.current()
     if out.get("region") and reg and reg.tiles:
         out["region"]["tiles"] = sorted(reg.tiles)   # UI малює рамку по тайлах; моделі вистачає кількості
@@ -151,18 +168,18 @@ def legend(layer: str):
 
 
 @router.get("/steps")
-def steps(after: int = 0):
-    return {"steps": service().steps_after(after)}
+def steps(after: int = 0, session: str = ""):
+    return {"steps": _svc(session).steps_after(after)}
 
 
 @router.get("/scene")
-def scene():
-    return service().scene()
+def scene(session: str = ""):
+    return _svc(session).scene()
 
 
 @router.get("/objects.geojson")
-def objects_geojson():
-    return service().objects_geojson()
+def objects_geojson(session: str = ""):
+    return _svc(session).objects_geojson()
 
 
 @router.get("/basemap.geojson")
@@ -171,9 +188,9 @@ def basemap():
 
 
 @router.get("/view/{vid}.{ext}")
-def view(vid: str, ext: str):
+def view(vid: str, ext: str, session: str = ""):
     try:
-        v = service().view(vid)
+        v = _svc(session).view(vid)
     except KeyError:
         raise HTTPException(404, f"відображення {vid} не знайдено")
     if ext != ("png" if v["media"] == "image/png" else "geojson"):
@@ -182,41 +199,45 @@ def view(vid: str, ext: str):
 
 
 @router.post("/objects")
-def add_object(body: dict = Body(...)):
+def add_object(body: dict = Body(...), session: str = ""):
     if not isinstance(body.get("geometry"), dict):
         raise HTTPException(400, "потрібне поле geometry (GeoJSON geometry)")
+    svc = _svc(session)
     try:
-        return service().add_object(body["geometry"], **{k: body.get(k) for k in ("name", "kind", "origin", "id")})
+        return svc.add_object(body["geometry"], **{k: body.get(k) for k in ("name", "kind", "origin", "id")})
     except Exception as e:  # noqa: BLE001
         raise HTTPException(400, f"не вдалося прочитати geometry: {e}")
 
 
 @router.post("/geometry")
-def geometry(body: dict = Body(...)):
+def geometry(body: dict = Body(...), session: str = ""):
     """Геометрія місця для маршрутизатора (via / avoid / attract): {"ref": id | ref | назва | [lon, lat]}."""
     from .mcp_server import resolve_geometry
-    return resolve_geometry(service(), body.get("ref"))
+    return resolve_geometry(_svc(session), body.get("ref"))
 
 
 @router.delete("/objects/{id}")
-def delete_object(id: str):
+def delete_object(id: str, session: str = ""):
+    svc = _svc(session)
     try:
-        service().delete_object(id)
+        svc.delete_object(id)
     except KeyError as e:
         raise HTTPException(404, str(e.args[0]) if e.args else id)
     return {"deleted": id}
 
 
 @router.delete("/views/{id}")
-def delete_view(id: str):
+def delete_view(id: str, session: str = ""):
+    svc = _svc(session)
     try:
-        service().delete_view(id)
+        svc.delete_view(id)
     except KeyError:
         raise HTTPException(404, f"відображення {id} не знайдено")
     return {"deleted": id}
 
 
 @router.post("/clear")
-def clear():
-    service().clear()
-    return {"cleared": True, "version": service().version}
+def clear(session: str = ""):
+    svc = _svc(session)
+    svc.clear()
+    return {"cleared": True, "version": svc.version}

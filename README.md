@@ -18,7 +18,7 @@ pip install -e ".[server,agent]"
 В інший проєкт — з репозиторію, закріпивши версію:
 
 ```sh
-pip install "geomodule[server] @ git+https://github.com/VitaliyPasiuta/geo@v0.3.0"
+pip install "geomodule[server] @ git+https://github.com/VitaliyPasiuta/geo@v0.5.0"
 ```
 
 ## Три способи підключення
@@ -49,10 +49,24 @@ app.include_router(router)   # /api/geo/*
 
 Якщо задано `GEO_API_URL`, MCP-сервер не тримає власного стану, а звертається до цього HTTP-сервера.
 
+## Кілька агентів на одному сервері
+
+- **Сеанси.** У кожного сеансу своя сцена: об'єкти, посилання, відображення, журнал кроків. Довідник, шари району й
+  набори даних спільні. Python — `geo.call(tool, params, session="a")` або `geo.session("a")`; HTTP — `?session=a`;
+  MCP по HTTP — кожен MCP-сеанс окремо сам; MCP у stdio — `GEO_SESSION`. Без сеансу — одна спільна сцена.
+  У пам'яті до 64 сеансів, найдавніший витісняється. Сеанс розділяє сцени, але не захищає їх — для цього токен.
+- **Коди помилок.** Відповідь з `error` має поле `code`: `ambiguous`, `not_found`, `outside_region`, `layer_missing`,
+  `no_region`, `bad_params`, `unknown_tool`, `internal`; MCP через `GEO_API_URL` додає `unavailable` і `unauthorized`.
+- **Обмін геометрією.** `add` кладе на сцену GeoJSON (геометрію, Feature, FeatureCollection) або файл із `GEO_LOAD_DIR`;
+  `export` віддає об'єкти як GeoJSON у відповідь (до 5000 вершин, далі `simplify_m`) або у файл у `GEO_LOAD_DIR`.
+- **Токен.** Із `GEO_TOKEN` роутер `/api/geo/*` і MCP по HTTP вимагають `Authorization: Bearer <токен>` (або HTTP Basic
+  з токеном як паролем — так браузер сам надсилає його для тайлів карти). MCP через `GEO_API_URL` додає токен сам.
+  `geo-mcp --http` на адресі, відмінній від `127.0.0.1`, без токена не запускається.
+
 ## Інструменти
 
 `info`, `locate`, `shape`, `derive`, `combine`, `relate`, `find`, `collect`, `pick`, `remove`, `describe`, `show`,
-`load`, `aggregate`, `terrain`, `select`, `features`, `visibility`, `sightline`, `profile`, `route`.
+`load`, `aggregate`, `terrain`, `select`, `features`, `visibility`, `sightline`, `profile`, `route`, `add`, `export`.
 У MCP вони мають префікс `geo_`; описи й схеми — у `geo/mcp_server.py`.
 
 ## Дані
@@ -65,7 +79,9 @@ app.include_router(router)   # /api/geo/*
 | `GEO_REGION_DIR` | Район: тека з `region.json` і шарами (формат — у `geo/layers/region.py`) |
 | `OSM_DIR` | Легкі шари в пам'яті: `roads.geojson`, `water.geojson`, `places.geojson` |
 | `GAZ_DIR` | Довідник назв: `places.json`, `adm1.geojson` |
-| `GEO_LOAD_DIR` | Єдина тека, з якої інструмент `load` читає файли; без змінної — домашня тека користувача |
+| `GEO_LOAD_DIR` | Єдина тека для файлів: `load` і `add` читають звідси (відносні шляхи — від неї), `export` пише сюди; без змінної читати можна з домашньої теки, а писати — ніде |
+| `GEO_TOKEN` | Токен доступу до HTTP-входів (див. вище); без нього входи відкриті — лише для локального запуску |
+| `GEO_SESSION` | Сеанс MCP у stdio, якщо кілька клієнтів ходять на один сервер через `GEO_API_URL` |
 
 У репозиторії є малий приклад: `data/regions/novoselivka` (12 × 11 км), `data/osm`, `data/gazetteer`.
 Свій район збирає `scripts/fetch_region.py`.

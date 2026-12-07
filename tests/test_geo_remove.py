@@ -60,13 +60,12 @@ class CleanupTest(unittest.TestCase):
 
     def test_finish_switch_and_aborted_turn(self):
         s = GeoService()
-        agent._before.clear()
-        agent._shown.clear()
+        turn = agent.Turn(s.store.ids())
         s.store.put(Point(37.5, 48.8), props={"by": "agent"})
         with mock.patch.dict(os.environ, {"GEO_AGENT_CLEANUP": "0"}):
-            self.assertNotIn("cleaned", agent._finish(s, {"answer": "так", "stop": "end_turn"}))
-        self.assertNotIn("cleaned", agent._finish(s, {"answer": "зупинився", "stop": "tool_use"}))
-        self.assertEqual(agent._finish(s, {"answer": "так", "stop": "end_turn"})["cleaned"], ["pt1"])
+            self.assertNotIn("cleaned", agent._finish(s, {"answer": "так", "stop": "end_turn"}, turn))
+        self.assertNotIn("cleaned", agent._finish(s, {"answer": "зупинився", "stop": "tool_use"}, turn))
+        self.assertEqual(agent._finish(s, {"answer": "так", "stop": "end_turn"}, turn)["cleaned"], ["pt1"])
 
 
 if __name__ == "__main__":

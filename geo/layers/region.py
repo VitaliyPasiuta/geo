@@ -44,6 +44,10 @@ class OutsideRegion(ValueError):
     pass
 
 
+class NoRegion(LayerMissing):
+    """Район не підключено взагалі (код помилки no_region)."""
+
+
 class Region:
     def __init__(self, root: str):
         self.root = os.path.abspath(root)
@@ -125,5 +129,5 @@ def current() -> Region | None:
 def require() -> Region:
     r = current()
     if r is None:
-        raise LayerMissing(f"район не підключено: задайте {ENV_DIR} — теку з region.json")
+        raise NoRegion(f"район не підключено: задайте {ENV_DIR} — теку з region.json")
     return r

@@ -7,14 +7,19 @@
         python -m geo.mcp_server --http 8011 (streamable HTTP, адреса http://127.0.0.1:8011/mcp)
         geo-mcp [--http PORT]                (те саме після pip install)
 Район — GEO_REGION_DIR (тека з region.json); без нього працюють сцена, довідник і набори даних, але не шари місцевості.
+Сцена: по HTTP у кожного MCP-сеансу (заголовок mcp-session-id) своя; у stdio — одна на процес, або GEO_SESSION.
+Доступ: GEO_TOKEN задано → HTTP-вхід вимагає Authorization: Bearer <токен>; без токена сервер слухає лише 127.0.0.1.
 """
 from __future__ import annotations
 import argparse
+import contextvars
 import os
 import threading
 from typing import Literal, Optional, Union
+from urllib.parse import quote
 import httpx
 from mcp.server.mcpserver import MCPServer   # mcp >= 2.0 (у 1.x це був mcp.server.fastmcp.FastMCP)
+from . import access
 from .service import GeoService, TOOLS
 
 TOOL_NAMES = tuple("geo_" + t for t in TOOLS)
@@ -34,7 +39,26 @@ INSTRUCTIONS = (
     "або intersection; «найбільша / найвища / найближча частина» = geo_pick; «усі X одним об'єктом» = geo_collect; "
     "міст, брід, покриття — where у geo_find (атрибути — у geo_info). Багато однакових викликів — ознака, що є один на весь набір. "
     "Перш ніж заявити, що умову виконано, перевір geo_relate / geo_terrain; суперечність називай прямо. "
+    "Обмін геометрією: geo_add кладе твій GeoJSON на сцену, geo_export віддає об'єкти як GeoJSON. "
+    "Помилка має поле code (ambiguous, not_found, outside_region, layer_missing, no_region, bad_params, unknown_tool, internal). "
     "Проміжні об'єкти прибирай geo_remove; об'єкти користувача — лише на його прохання.")
+
+_SESSION: contextvars.ContextVar[str] = contextvars.ContextVar("geo_session", default="")
+
+
+def _session() -> str:
+    """Чия сцена: MCP-сеанс поточного HTTP-запиту, інакше GEO_SESSION (порожньо — спільна сцена процесу)."""
+    return _SESSION.get() or os.environ.get("GEO_SESSION", "")
+
+
+async def _bind_session(ctx, call_next):
+    """Middleware MCP: id сеансу видає й перевіряє транспорт, тож чужий id підставити не вийде (на відміну від параметра)."""
+    headers = getattr(getattr(ctx, "request", None), "headers", None) or {}
+    tok = _SESSION.set(headers.get("mcp-session-id", ""))
+    try:
+        return await call_next(ctx)
+    finally:
+        _SESSION.reset(tok)
 
 _SVC: Optional[GeoService] = None
 _SVC_LOCK = threading.Lock()
@@ -54,18 +78,22 @@ def _api() -> str:
 
 
 def post(path: str, body: dict) -> dict:
-    url = _api()
+    url, sid = _api(), _session()
     try:
-        return httpx.post(f"{url}{path}", json=body, timeout=60).json()
+        r = httpx.post(f"{url}{path}", json=body, timeout=60, headers=access.headers(), params={"session": sid} if sid else None)
+        if r.status_code == 401:
+            return {"error": "сервер геомодуля відмовив у доступі", "code": "unauthorized", "hint": f"задайте {access.ENV} — той самий токен, що на сервері"}
+        return r.json()
     except httpx.ConnectError:
-        return {"error": f"сервер геомодуля не відповідає на {url}", "hint": "запустіть сервер або приберіть GEO_API_URL (тоді ядро працює в процесі MCP)"}
+        return {"error": f"сервер геомодуля не відповідає на {url}", "code": "unavailable",
+                "hint": "запустіть сервер або приберіть GEO_API_URL (тоді ядро працює в процесі MCP)"}
     except (httpx.HTTPError, ValueError) as e:
-        return {"error": f"запит до сервера не вдався: {type(e).__name__}: {e}"}
+        return {"error": f"запит до сервера не вдався: {type(e).__name__}: {e}", "code": "unavailable"}
 
 
 def call(tool: str, **params) -> dict:
     params = {k: v for k, v in params.items() if v is not None}
-    return post(f"/api/geo/call/{tool}", params) if _api() else service().call(tool, params, src="mcp")
+    return post(f"/api/geo/call/{quote(tool)}", params) if _api() else service().call(tool, params, src="mcp", session=_session())
 
 
 def register_object(geometry: dict, name: Optional[str] = None, kind: Optional[str] = None, origin: Optional[str] = None) -> Optional[str]:
@@ -73,7 +101,7 @@ def register_object(geometry: dict, name: Optional[str] = None, kind: Optional[s
     body = {k: v for k, v in {"geometry": geometry, "name": name, "kind": kind, "origin": origin}.items() if v is not None}
     if _api():
         return post("/api/geo/objects", body).get("id")
-    return service().add_object(**body, by="mcp")["id"]   # маршрут/зона від інструмента — не об'єкт користувача
+    return service().session(_session()).add_object(**body, by="mcp")["id"]   # маршрут/зона від інструмента — не об'єкт користувача
 
 
 def resolve_geometry(svc: GeoService, ref: Ref) -> dict:
@@ -84,14 +112,14 @@ def resolve_geometry(svc: GeoService, ref: Ref) -> dict:
         with svc._lock:
             return {"geometry": mapping(svc._geom(ref))}
     except Ambiguous as e:
-        return e.payload
+        return {**e.payload, "code": "ambiguous"}
     except (KeyError, ValueError) as e:
-        return {"error": str(e.args[0]) if e.args else str(e)}
+        return {"error": str(e.args[0]) if e.args else str(e), "code": "not_found" if isinstance(e, KeyError) else "bad_params"}
 
 
 def geometry(ref: Ref) -> dict:
     """Міст для маршрутизатора: геометрія місця зі сцени (через сервер, якщо задано GEO_API_URL)."""
-    return post("/api/geo/geometry", {"ref": ref}) if _api() else resolve_geometry(service(), ref)
+    return post("/api/geo/geometry", {"ref": ref}) if _api() else resolve_geometry(service().session(_session()), ref)
 
 
 def register(mcp: MCPServer) -> None:
@@ -272,9 +300,24 @@ def register(mcp: MCPServer) -> None:
         Об'єкти користувача (намальовані, додані ним) keep і all не чіпають; include_user=true — коли користувач сам прямо попросив
         прибрати й своє («прибери все, крім маршруту»): тоді keep / all видаляють і їх.
         Повертає {"removed": [...], "kept_user": [...], "not_found": [...]}.
-        Службові проміжні об'єкти (буфери, шматки перетинів), не названі у відповіді й не показані через geo_show, прибираються
-        автоматично після відповіді — викликай geo_remove лише тоді, коли користувач сам просить щось прибрати."""
+        Проміжні об'єкти (буфери, шматки перетинів) прибирай сам, коли вони більше не потрібні; автоматично їх прибирає лише
+        вбудований агент модуля після своєї відповіді."""
         return call("remove", targets=targets, keep=keep, all=all or None, include_user=include_user or None)
+
+    @mcp.tool()
+    def geo_add(geojson: Optional[dict] = None, path: Optional[str] = None, name: Optional[str] = None) -> dict:
+        """Покласти на сцену свою геометрію, щоб далі працювати з нею за id: GeoJSON-геометрія, Feature або FeatureCollection
+        (кожен об'єкт окремо, до 500), координати WGS84 у порядку [lon, lat]; або path — файл .geojson у теці даних сервера.
+        name — назва (для одного об'єкта); інакше береться properties.name. Повертає added: id, назву, тип, площу чи довжину."""
+        return call("add", geojson=geojson, path=path, name=name)
+
+    @mcp.tool()
+    def geo_export(targets: list[str], path: Optional[str] = None, simplify_m: Optional[float] = None) -> dict:
+        """Віддати об'єкти як GeoJSON FeatureCollection — щоб передати їх іншому агентові чи програмі. targets — id об'єктів
+        або інші посилання (pg3/2, roads:308272). Без path — у відповідь, до 5000 вершин (більше — задайте simplify_m, спрощення
+        в метрах); з path — файл .geojson у теці даних сервера (GEO_LOAD_DIR). Координати йдуть у відповідь лише тут:
+        для відповіді користувачеві вони не потрібні."""
+        return call("export", targets=targets, path=path, simplify_m=simplify_m)
 
     @mcp.tool()
     def geo_collect(refs: Optional[list[Ref]] = None, source: Optional[str] = None, within: Optional[str] = None,
@@ -309,7 +352,7 @@ def register(mcp: MCPServer) -> None:
 
 
 def build(name: str = "geo", instructions: str = INSTRUCTIONS) -> MCPServer:
-    mcp = MCPServer(name, instructions=instructions)
+    mcp = MCPServer(name, instructions=instructions, middleware=[_bind_session])
     register(mcp)
     return mcp
 
@@ -320,10 +363,25 @@ def main(argv=None, mcp: MCPServer | None = None) -> None:
     ap.add_argument("--host", default="127.0.0.1")
     a = ap.parse_args(argv)
     mcp = mcp or build()
-    if a.http:
-        mcp.run("streamable-http", host=a.host, port=a.http)
-    else:
+    if not a.http:
         mcp.run()
+        return
+    access.check_exposed(a.host)
+    import uvicorn
+    uvicorn.run(guarded(mcp.streamable_http_app(host=a.host)), host=a.host, port=a.http)
+
+
+def guarded(app):
+    """ASGI-обгортка: HTTP-запит без токена (якщо GEO_TOKEN задано) отримує 401 ще до MCP."""
+    async def run(scope, receive, send):
+        if scope["type"] == "http":
+            auth = dict(scope.get("headers") or []).get(b"authorization", b"").decode("latin-1")
+            if not access.allowed(auth):
+                await send({"type": "http.response.start", "status": 401, "headers": [(b"www-authenticate", b"Bearer")]})
+                await send({"type": "http.response.body", "body": b""})
+                return
+        await app(scope, receive, send)
+    return run
 
 
 if __name__ == "__main__":

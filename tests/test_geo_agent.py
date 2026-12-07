@@ -55,18 +55,19 @@ class AgentGuardTest(unittest.TestCase):
     def test_unknown_params_repair_and_repeats(self):
         from geo import agent as G
         mcp = G.default_mcp()
-        G._seen.clear()
-        bad, _, _ = G._guard(mcp, "geo_locate", {"query": "Ізюм", "bogus": 1})
+        turn = G.Turn()
+        bad, _, _ = G._guard(mcp, "geo_locate", {"query": "Ізюм", "bogus": 1}, turn)
         self.assertIn("bogus", bad["error"])
         self.assertIn("query", bad["error"])               # перелік правильних імен
-        bad, fixed, notes = G._guard(mcp, "geo_locate", {"queryІзюм": "Ізюм"})   # злиті ім'я й значення
+        bad, fixed, notes = G._guard(mcp, "geo_locate", {"queryІзюм": "Ізюм"}, turn)   # злиті ім'я й значення
         self.assertIsNone(bad)
         self.assertEqual(fixed, {"query": "Ізюм"})
         self.assertTrue(notes)
         args = {"query": "Слов'янськ"}
-        self.assertIsNone(G._guard(mcp, "geo_locate", args)[0])
-        self.assertIsNone(G._guard(mcp, "geo_locate", args)[0])
-        self.assertIn("уже був", G._guard(mcp, "geo_locate", args)[0]["error"])
+        self.assertIsNone(G._guard(mcp, "geo_locate", args, turn)[0])
+        self.assertIsNone(G._guard(mcp, "geo_locate", args, turn)[0])
+        self.assertIn("уже був", G._guard(mcp, "geo_locate", args, turn)[0]["error"])
+        self.assertIsNone(G._guard(mcp, "geo_locate", args, G.Turn())[0])   # інший запит — свій лічильник
 
 
 class AgentProfileTest(unittest.TestCase):

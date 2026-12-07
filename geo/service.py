@@ -1,6 +1,7 @@
 """Геоядро для LLM-агента: інструменти над Store (об'єкти, шари), Tables (набори даних), Gazetteer і шарами місцевості району.
 Модель передає назви, id і параметри; назад ідуть числа, короткий текст та id — без координатних масивів і рядків даних."""
 from __future__ import annotations
+import copy
 import datetime as dt
 import decimal
 import inspect
@@ -12,7 +13,8 @@ import threading
 import time
 from collections import deque
 import numpy as np
-from shapely.geometry import LineString, Point, Polygon, shape as to_shape
+import shapely
+from shapely.geometry import LineString, Point, Polygon, mapping, shape as to_shape
 from shapely.ops import unary_union
 from . import crs as CRS, ops
 from .layers import region as R, vector
@@ -23,7 +25,8 @@ from .tables import Tables
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = ("locate", "shape", "derive", "combine", "relate", "find", "aggregate", "describe", "show", "load",
-         "info", "terrain", "select", "features", "visibility", "sightline", "profile", "route", "collect", "pick", "remove")
+         "info", "terrain", "select", "features", "visibility", "sightline", "profile", "route", "collect", "pick", "remove",
+         "add", "export")
 LAYERS = ("roads", "water", "places")
 VECTOR_LAYERS = ("roads", "rail", "power", "water", "landuse", "places", "buildings")
 ASPECTS = {"cover": ("cover",), "relief": ("dem",), "water": ("water", "water_seasonality"), "soil": ("soil_clay",), "roads": ("roads",)}
@@ -32,6 +35,9 @@ MAX_VIEWS = 20
 AUTO_POINTS_MAX = 5000
 MAX_SAMPLE = 100
 MAX_REFS = 5000
+MAX_ADD = 500                # об'єктів за один add
+MAX_ADD_BYTES = 50_000_000  # файл для add
+MAX_EXPORT_VERTICES = 5000   # вершин у відповіді export; більше — simplify_m або path
 CLASS_KEYS = ("class", "highway", "waterway", "natural", "place", "man_made")
 RELATION_UK = {"disjoint": "не перетинається з", "touches": "торкається", "crosses": "перетинає", "overlaps": "частково перекривається з",
                "within": "лежить усередині", "contains": "містить", "equals": "збігається з"}
@@ -54,6 +60,17 @@ class Ambiguous(ValueError):
     def __init__(self, payload: dict):
         super().__init__(payload["error"])
         self.payload = payload
+
+
+class NotFound(ValueError):
+    """Місце, джерело, ціль чи файл не знайдено (код помилки not_found)."""
+
+
+# Машинний код помилки поруч із текстом: клієнт розрізняє випадки без розбору тексту. Порядок важливий: підкласи першими.
+ERROR_CODES = ((Ambiguous, "ambiguous"), (R.NoRegion, "no_region"), (R.LayerMissing, "layer_missing"),
+               (R.OutsideRegion, "outside_region"), (NotFound, "not_found"), (KeyError, "not_found"), (ValueError, "bad_params"))
+SESSION_RE = re.compile(r"[A-Za-z0-9._:@-]{1,128}")
+MAX_SESSIONS = 64
 
 
 def _digits(key: str):
@@ -127,6 +144,21 @@ def _alias(col, op, val):
     return pairs if hit else None
 
 
+def _check_where(where) -> None:
+    """Українське слово в where по class, якого немає в CLASS_WORDS, дало б мовчки 0 збігів (значення OSM — латиницею)."""
+    for w in where or []:
+        if not isinstance(w, dict):
+            raise ValueError(f"where — список умов {{column, op, value}}; отримано {w!r}")
+        vals = w.get("value") if isinstance(w.get("value"), list) else [w.get("value")]
+        if w.get("column") != "class":
+            continue
+        bad = [v for v in vals if isinstance(v, str) and re.search(r"[а-яіїєґ]", v.casefold())
+               and _alias("class", w.get("op", "eq"), v) is None]
+        if bad:
+            raise ValueError(f"слів {bad} немає в словнику класів; українською: {', '.join(CLASS_WORDS)}; "
+                             "або значення OSM латиницею (часті — у geo_info, attributes шару)")
+
+
 def _props_match(props: dict, where) -> bool:
     """Той самий формат where, що й у Tables, але для властивостей об'єктів шару: будь-який атрибут (bridge, surface...),
     псевдоколонка class = тип об'єкта, українські слова для class — зі словника CLASS_WORDS."""
@@ -166,10 +198,41 @@ class GeoService:
         self.steps: deque = deque(maxlen=200)  # журнал викликів інструментів: UI показує, як агент дійшов до відповіді
         self._step_n = 0
         self._src = "mcp"                     # хто викликає зараз (call): об'єкти користувача (ui) асистент не видаляє без прохання
+        self._root = self                     # сервіс із довідником і наборами даних; сеанси — його копії (session)
+        self._sessions: dict[str, GeoService] = {}
+
+    # ---------------- сеанси ----------------
+
+    def session(self, sid: str = "") -> GeoService:
+        """Сервіс сеансу sid: своя сцена (об'єкти, відображення, посилання, журнал кроків); довідник, шари району, шари карти
+        й набори даних — спільні. Порожній sid — спільна сцена. Не більше MAX_SESSIONS сеансів, найдавніший витісняється.
+        Сеанс лише розділяє сцени, а не захищає їх: хто знає чужий sid, бачить його сцену (захист — токен, див. geo.access)."""
+        root = self._root
+        if not sid:
+            return root
+        if not isinstance(sid, str) or not SESSION_RE.fullmatch(sid):
+            raise ValueError("сеанс — до 128 знаків: латинські літери, цифри, . _ : @ -")
+        with root._lock:
+            s = root._sessions.pop(sid, None)
+            if s is None:
+                s = copy.copy(root)
+                s.store = root.store.fork()
+                s.views, s._refs, s.steps = {}, {}, deque(maxlen=200)
+                s._view_n = s._coord_n = s._bump = s._step_n = 0
+            root._sessions[sid] = s
+            while len(root._sessions) > MAX_SESSIONS:
+                root._sessions.pop(next(iter(root._sessions)))
+            return s
 
     # ---------------- диспетчер ----------------
 
-    def call(self, tool: str, params: dict | None = None, src: str = "mcp") -> dict:
+    def call(self, tool: str, params: dict | None = None, src: str = "mcp", session: str = "") -> dict:
+        if session:
+            try:
+                svc = self.session(session)
+            except ValueError as e:
+                return {"error": str(e), "code": "bad_params"}
+            return svc.call(tool, params, src)
         t = time.perf_counter()
         with self._lock:
             self._src = src
@@ -189,21 +252,23 @@ class GeoService:
 
     def _call(self, tool: str, params: dict | None = None) -> dict:
         if tool not in TOOLS:
-            return {"error": f"невідомий інструмент {tool}", "hint": "доступні: " + ", ".join(TOOLS)}
+            return {"error": f"невідомий інструмент {tool}", "code": "unknown_tool", "hint": "доступні: " + ", ".join(TOOLS)}
         fn = getattr(self, tool)
         try:
             inspect.signature(fn).bind(**(params or {}))
         except TypeError as e:
-            return {"error": f"невірні параметри {tool}: {e}", "hint": f"{tool}{inspect.signature(fn)}"}
+            return {"error": f"невірні параметри {tool}: {e}", "code": "bad_params", "hint": f"{tool}{inspect.signature(fn)}"}
         try:
             with self._lock:
                 return clean(fn(**(params or {})))
-        except Ambiguous as e:
-            return clean(e.payload)
         except (KeyError, ValueError) as e:
-            return {"error": str(e.args[0]) if e.args else str(e)}
+            code = next(c for cls, c in ERROR_CODES if isinstance(e, cls))
+            if isinstance(e, Ambiguous):
+                return clean({**e.payload, "code": code})
+            return {"error": str(e.args[0]) if e.args else str(e), "code": code}
         except Exception as e:  # noqa: BLE001
-            return {"error": f"внутрішня помилка {tool}: {type(e).__name__}: {e}", "hint": "перевірте параметри або спростіть запит"}
+            return {"error": f"внутрішня помилка {tool}: {type(e).__name__}: {e}", "code": "internal",
+                    "hint": "перевірте параметри або спростіть запит"}
 
     @property
     def version(self) -> int:
@@ -237,7 +302,7 @@ class GeoService:
             if r["resolved"] and (cands[0].get("score") or 0) >= 0.9:
                 return cands[0]["lon"], cands[0]["lat"]
             if not cands:
-                raise ValueError(f"місце «{ref}» не знайдено: це не id об'єкта ({', '.join(self.store.ids()) or 'об’єктів немає'}), "
+                raise NotFound(f"місце «{ref}» не знайдено: це не id об'єкта ({', '.join(self.store.ids()) or 'об’єктів немає'}), "
                                  "не координати і не назва з довідника")
             raise Ambiguous({"error": f"місце «{ref}» визначено неоднозначно — уточніть у користувача і передайте ref обраного кандидата",
                              "candidates": [{k: c.get(k) for k in ("ref", "name", "kind", "admin", "lon", "lat", "score", "note")} for c in cands]})
@@ -417,7 +482,7 @@ class GeoService:
             if sample and sample > 0:
                 out["sample"] = self.tables.points(source, limit=min(int(sample), MAX_SAMPLE), columns=columns, **f)["rows"]
             return out
-        raise ValueError(self._unknown_source(source))
+        raise NotFound(self._unknown_source(source))
 
     def _unknown_source(self, source) -> str:
         r = R.current()
@@ -438,6 +503,7 @@ class GeoService:
         return [{"ref": p.pop("_ref"), "geom": g, "props": p, "distance_m": ops.distance_m(ref, g)} for g, p in rows]
 
     def _find_layer(self, source, within, near, radius_m, nearest, where, limit, region=None) -> dict:
+        _check_where(where)
         zone = self._geom(within) if within is not None else None
         ref = self._geom(near) if near is not None else zone
         if ref is None:
@@ -477,7 +543,7 @@ class GeoService:
 
     def aggregate(self, source, by, measure=None, agg="count", within=None, where=None, time_from=None, time_to=None, limit=50) -> dict:
         if not self.tables.has(source):
-            raise ValueError(self._unknown_source(source))
+            raise NotFound(self._unknown_source(source))
         res = self.tables.aggregate(source, [by] if isinstance(by, str) else list(by), measure=measure, agg=agg, where=where,
                                     time_from=time_from, time_to=time_to, zone=self._zone(within, None, None), limit=int(limit))
         return {**res, "source": source, "within": within}
@@ -513,7 +579,7 @@ class GeoService:
             meas = [c["name"] for c in cols if c.get("role") == "measure"]
             text += (f"; категорії: {', '.join(cats)}" if cats else "") + (f"; міри: {', '.join(meas)}" if meas else "") + "."
             return {"text": text, "facts": card}
-        raise ValueError(f"ціль {target!r} не знайдено: об'єкти {', '.join(self.store.ids()) or '—'}; "
+        raise NotFound(f"ціль {target!r} не знайдено: об'єкти {', '.join(self.store.ids()) or '—'}; "
                          f"набори даних {', '.join(self.tables.names()) or '—'}; або 'scene'")
 
     def show(self, targets, mode="auto", within=None, where=None, time_from=None, time_to=None, cell_m=None, measure=None, agg="count",
@@ -523,7 +589,7 @@ class GeoService:
         targets = [targets] if isinstance(targets, str) else list(targets or [])
         unknown = [t for t in targets if not (self.store.has(t) or self.tables.has(t))]
         if unknown or not targets:
-            raise ValueError(f"невідомі цілі {unknown}: потрібні id об'єктів ({', '.join(self.store.ids()) or '—'}) "
+            raise NotFound(f"невідомі цілі {unknown}: потрібні id об'єктів ({', '.join(self.store.ids()) or '—'}) "
                              f"або назви наборів даних ({', '.join(self.tables.names()) or '—'})")
         shown, views = [], []
         for t in targets:
@@ -578,14 +644,22 @@ class GeoService:
             self.views.pop(next(iter(self.views)))
         return meta
 
-    def load(self, path, name=None) -> dict:
-        base = os.environ.get("GEO_LOAD_DIR")   # на сервері читати можна лише звідси; без змінної — з домашньої теки
+    @staticmethod
+    def _data_path(path, write: bool = False) -> str:
+        """Шлях файлу в теці даних GEO_LOAD_DIR (відносний — від неї). Без змінної читати можна з домашньої теки, а писати — ніде."""
+        base = os.environ.get("GEO_LOAD_DIR")
+        if write and not base:
+            raise ValueError("запис файлів вимкнено: на сервері не задано GEO_LOAD_DIR — теку даних")
         root = os.path.realpath(os.path.expanduser(base or "~"))
-        p = os.path.realpath(os.path.expanduser(str(path)))
+        p = os.path.realpath(os.path.join(root, os.path.expanduser(str(path))) if base else os.path.expanduser(str(path)))
         if not p.startswith(root + os.sep):
             raise ValueError(f"файл має лежати в теці даних сервера ({base})" if base else "файл має лежати в домашній теці користувача")
+        return p
+
+    def load(self, path, name=None) -> dict:
+        p = self._data_path(path)
         if not os.path.isfile(p):
-            raise ValueError(f"файл не знайдено: {path}")
+            raise NotFound(f"файл не знайдено: {path}")
         card = self.tables.load(p, name=name)
         self._bump += 1
         return self._card(card["name"])
@@ -831,8 +905,10 @@ class GeoService:
             r = R.current()
             total = None
             if r is not None and source in VECTOR_LAYERS and r.has(source):
+                _check_where(where)
                 rows = vector.query(r, source, geom=zone)
             elif source in {l["name"] for l in self.store.layers()}:
+                _check_where(where)
                 rows = [(h["geom"], h["props"]) for h in self.store.query_layer(source, geom=zone)]
             elif self.tables.has(source):
                 if zone.geom_type not in ("Polygon", "MultiPolygon"):
@@ -840,7 +916,7 @@ class GeoService:
                 p = self.tables.points(source, where=where, zone=zone, limit=limit)   # понад limit — рівномірне проріджування
                 rows, where, total = [(g, {}) for g in shapely.points(p["lon"], p["lat"])], None, p["n_total"]
             else:
-                raise ValueError(self._unknown_source(source))
+                raise NotFound(self._unknown_source(source))
             hits = [g for g, props in rows if _props_match(props, where)]
             total = len(hits) if total is None else total
             geoms, count = hits[:limit], min(len(hits), limit)
@@ -953,6 +1029,83 @@ class GeoService:
                     removed.append(i)
             # відображення даних (v1…) прибираються лише за прямим id у targets
         return {"removed": removed, "kept_user": kept_user, "not_found": not_found}
+
+    # ---------------- обмін геометрією з іншими агентами ----------------
+
+    def add(self, geojson=None, path=None, name=None) -> dict:
+        """Покласти на сцену свій GeoJSON: геометрію, Feature або FeatureCollection (кожен об'єкт окремо), або файл .geojson
+        із теки даних (path). name — назва для одного об'єкта; інакше назви беруться з properties.name."""
+        if (geojson is None) == (path is None):
+            raise ValueError("add: передайте рівно одне — geojson або path")
+        src = "geojson"
+        if path is not None:
+            p = self._data_path(path)
+            if not os.path.isfile(p):
+                raise NotFound(f"файл не знайдено: {path}")
+            if os.path.getsize(p) > MAX_ADD_BYTES:
+                raise ValueError(f"файл більший за {MAX_ADD_BYTES // 1_000_000} МБ")
+            with open(p, encoding="utf-8") as f:
+                geojson, src = json.load(f), os.path.basename(p)
+        if isinstance(geojson, str):
+            geojson = json.loads(geojson)
+        if not isinstance(geojson, dict):
+            raise ValueError("geojson має бути об'єктом GeoJSON: геометрія, Feature або FeatureCollection")
+        t = geojson.get("type")
+        feats = geojson.get("features") if t == "FeatureCollection" else [geojson if t == "Feature" else {"geometry": geojson}]
+        if not isinstance(feats, list) or not feats:
+            raise ValueError("у FeatureCollection немає об'єктів")
+        if len(feats) > MAX_ADD:
+            raise ValueError(f"за раз — до {MAX_ADD} об'єктів, а тут {len(feats)}")
+        todo = []   # спершу читаємо все: зіпсований об'єкт посередині не лишає півнабору на сцені
+        for i, f in enumerate(feats, 1):
+            g = f.get("geometry") if isinstance(f, dict) else None
+            try:
+                geom = to_shape(g)
+            except Exception as e:  # noqa: BLE001 — shapely кидає різне на зіпсований GeoJSON
+                raise ValueError(f"об'єкт {i}: не вдалося прочитати geometry ({type(e).__name__}: {e})") from None
+            if geom.is_empty:
+                raise ValueError(f"об'єкт {i}: порожня геометрія")
+            b = geom.bounds
+            if not (-180 <= b[0] <= b[2] <= 180 and -90 <= b[1] <= b[3] <= 90):
+                raise ValueError(f"об'єкт {i}: координати поза [-180, 180] × [-90, 90] — потрібні WGS84 у порядку [lon, lat]")
+            props = f.get("properties") or {}
+            todo.append((geom, name if name and len(feats) == 1 else props.get("name") or (f"{name} {i}" if name else None), props.get("kind")))
+        added = []
+        for geom, nm, kind in todo:
+            o = self._put(geom, name=nm, kind=kind or "add", origin=f"add({src})")
+            added.append({k: o.get(k) for k in ("id", "name", "type", "area_km2", "length_km", "parts", "warnings") if o.get(k)})
+        return {"added": added, "count": len(added)}
+
+    def export(self, targets, path=None, simplify_m=None) -> dict:
+        """Віддати об'єкти за посиланнями як GeoJSON FeatureCollection: у відповідь (до MAX_EXPORT_VERTICES вершин) або у файл
+        .geojson у теці даних (path). simplify_m — спрощення в метрах."""
+        targets = [targets] if isinstance(targets, str) else list(targets or [])
+        if not targets:
+            raise ValueError("export: потрібен targets — id об'єктів чи інші посилання")
+        feats, n = [], 0
+        for t in targets:
+            g = self._resolve(t)
+            if g is None:
+                raise NotFound(f"об'єкт {t!r} не знайдено; об'єкти сцени: {', '.join(self.store.ids()) or '—'}")
+            if simplify_m:
+                to_m, to_deg = ops.local_proj(g)
+                g = to_deg(to_m(g).simplify(float(simplify_m)))
+            n += int(shapely.get_num_coordinates(g))
+            o = self.store.get(t) if self.store.has(t) else None
+            props = {"id": t, "name": o.name if o else None, "kind": o.kind if o else None, "origin": o.origin if o else None}
+            feats.append({"type": "Feature", "properties": props, "geometry": mapping(g)})
+        fc = {"type": "FeatureCollection", "features": feats}
+        if path is None:
+            if n > MAX_EXPORT_VERTICES:
+                raise ValueError(f"у відповідь — до {MAX_EXPORT_VERTICES} вершин, а тут {n}: задайте simplify_m або path")
+            return {"geojson": fc, "count": len(feats), "vertices": n}
+        p = self._data_path(path, write=True)
+        if not p.endswith(".geojson"):
+            raise ValueError("path має закінчуватися на .geojson")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(clean(fc), f, ensure_ascii=False)
+        return {"path": str(path), "count": len(feats), "vertices": n}
 
     # ---------------- HTTP-допоміжні (сцена для UI) ----------------
 

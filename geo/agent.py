@@ -143,9 +143,12 @@ def _scene(svc, selected, extra) -> dict:
     return {**info, **(extra or {}), "selected": list(selected or [])}
 
 
-_seen: list = []   # виклики поточного запиту: однаковий виклик утретє не виконуємо
-_before: set = set()   # id об'єктів сцени до поточного запиту
-_shown: set = set()    # id, передані в geo_show у поточному запиті
+class Turn:
+    """Стан одного запиту: свій на кожен виклик ask, тож одночасні запити не збивають один одному запобіжник і автоприбирання."""
+    def __init__(self, before=()):
+        self.seen: list = []           # виклики запиту: однаковий виклик утретє не виконуємо
+        self.before: set = set(before)  # id об'єктів сцени до запиту
+        self.shown: set = set()         # id, передані в geo_show у запиті
 
 
 def cleanup(store, before, text: str, shown) -> list:
@@ -158,11 +161,11 @@ def cleanup(store, before, text: str, shown) -> list:
     return gone
 
 
-def _finish(svc, out: dict) -> dict:
+def _finish(svc, out: dict, turn: Turn) -> dict:
     """Автоприбирання після відповіді (вимикається GEO_AGENT_CLEANUP=0); на обірваному ході не прибираємо — відповіді немає."""
     if os.environ.get("GEO_AGENT_CLEANUP", "1") != "0" and out.get("stop") != "tool_use" and not out.get("error"):
         with svc._lock:
-            gone = cleanup(svc.store, _before, out.get("answer") or "", _shown)
+            gone = cleanup(svc.store, turn.before, out.get("answer") or "", turn.shown)
         if gone:
             out["cleaned"] = gone
     return out
@@ -171,12 +174,12 @@ def _finish(svc, out: dict) -> dict:
 MAX_REPEATS = 2
 
 
-def _guard(mcp, name: str, args: dict) -> tuple[dict | None, dict, list]:
+def _guard(mcp, name: str, args: dict, turn: Turn) -> tuple[dict | None, dict, list]:
     """(помилка для моделі | None, виправлені args, примітки). MCP мовчки відкидає невідомі параметри, тож ловимо їх тут.
     Злиті ім'я+значення («queryІзюм», «within_pg4») — типовий збій викликів слабших моделей: відновлюємо за префіксом."""
     key = name + json.dumps(args, sort_keys=True, ensure_ascii=False, default=str)
-    _seen.append(key)          # рахуємо й невдалі виклики: однакова помилка теж не має крутитися до ліміту
-    if _seen.count(key) > MAX_REPEATS:
+    turn.seen.append(key)          # рахуємо й невдалі виклики: однакова помилка теж не має крутитися до ліміту
+    if turn.seen.count(key) > MAX_REPEATS:
         return ({"error": f"такий самий виклик {name} уже був {MAX_REPEATS} рази з тим самим результатом",
                  "hint": "зміни параметри або дай відповідь із тим, що вже є"}, args, [])
     schema = next((t["input_schema"] for t in tools(mcp) if t["name"] == name), None)
@@ -202,20 +205,21 @@ def _guard(mcp, name: str, args: dict) -> tuple[dict | None, dict, list]:
     return None, fixed, notes
 
 
-def _run(svc, mcp, name: str, args: dict) -> str:
-    bad, args, notes = _guard(mcp, name, args)
+def _run(svc, mcp, name: str, args: dict, turn: Turn | None = None) -> str:
+    turn = turn or Turn()
+    bad, args, notes = _guard(mcp, name, args, turn)
     if bad is not None:
         svc.log(name, args, bad, 0.0, "agent")
         return json.dumps(bad, ensure_ascii=False)
     if notes:   # модель має побачити, що імена були зламані, інакше повторить помилку
-        out = json.loads(_run(svc, mcp, name, args))
+        out = json.loads(_run(svc, mcp, name, args, turn))
         if isinstance(out, dict):
             out["warning"] = "імена параметрів виправлено: " + "; ".join(notes)
         return json.dumps(out, ensure_ascii=False, default=str)
     if name.startswith("geo_"):
         if name == "geo_show":
             t = args.get("targets")
-            _shown.update([t] if isinstance(t, str) else t or [])
+            turn.shown.update([t] if isinstance(t, str) else t or [])
         return json.dumps(svc.call(name[4:], args, src="agent"), ensure_ascii=False, default=str)
     t = time.perf_counter()
     try:
@@ -241,18 +245,16 @@ def ask(svc, question: str, selected=None, mcp=None, scene: dict | None = None, 
     """svc — GeoService сервера; mcp — MCPServer з інструментами (за замовчуванням лише geo_*); scene — додаткові поля блоку <scene>;
     before — виклик перед ходом (напр. прив'язати стан споживача до його інструментів); skip — імена інструментів, яких агент не бачить.
     llm — модель і ключ лише на цей запит замість профілю: {"kind": "anthropic" | "openai", "model", "key", "base_url" (для openai)};
-    ключ ніде не зберігається й не потрапляє в журнал чи текст помилки. session — чия це розмова: історії сеансів не змішуються.
+    ключ ніде не зберігається й не потрапляє в журнал чи текст помилки. session — чия це розмова: історії сеансів не змішуються
+    (сцену сеансу задає svc: передайте svc.session(session), щоб і об'єкти були окремі).
     rules — правила споживача для його інструментів (mcp): дописуються до системних правил."""
     if not llm and not has_credentials():
         return {"error": f"немає ключа для моделі «{PROFILES[_profile]['label']}»",
                 "hint": f"export {PROFILES[_profile]['key_env']}=… і перезапустіть сервер, або перемкніть модель"}
     p = llm or {**PROFILES[_profile], "key": os.environ.get(PROFILES[_profile]["key_env"])}
-    _seen.clear()
-    _shown.clear()
-    _before.clear()
-    _before.update(svc.store.ids())
+    turn = Turn(svc.store.ids())
     if p["kind"] == "openai":
-        return _ask_openai(svc, question, selected, mcp or default_mcp(), scene, before, skip, p, session, bool(llm), rules)
+        return _ask_openai(svc, question, selected, mcp or default_mcp(), scene, before, skip, p, session, bool(llm), rules, turn)
     import anthropic
     mcp = mcp or default_mcp()
     if before:
@@ -271,7 +273,7 @@ def ask(svc, question: str, selected=None, mcp=None, scene: dict | None = None, 
                 if resp.stop_reason != "tool_use":
                     break
                 hist.append({"role": "user", "content": [
-                    {"type": "tool_result", "tool_use_id": b.id, "content": _run(svc, mcp, b.name, b.input)}
+                    {"type": "tool_result", "tool_use_id": b.id, "content": _run(svc, mcp, b.name, b.input, turn)}
                     for b in resp.content if b.type == "tool_use"]})
         except anthropic.APIError as e:
             del hist[start:]   # обірваний хід (tool_use без tool_result) зламав би наступний запит
@@ -279,12 +281,12 @@ def ask(svc, question: str, selected=None, mcp=None, scene: dict | None = None, 
         text = "\n".join(b.text for b in resp.content if b.type == "text").strip()
         if resp.stop_reason == "tool_use":
             text = f"Зупинився після {MAX_TURNS} кроків, не дійшовши до відповіді. Спробуйте вужчий запит."
-        return _finish(svc, {"answer": text or "Модель не дала текстової відповіді.", "model": p["model"], "stop": resp.stop_reason})
+        return _finish(svc, {"answer": text or "Модель не дала текстової відповіді.", "model": p["model"], "stop": resp.stop_reason}, turn)
 
 
 # ---------- OpenAI-сумісний провайдер (OpenAI, OpenRouter, vLLM, Ollama): kind="openai" ----------
 # shortcut: простий цикл без стрімінгу
-def _ask_openai(svc, question, selected, mcp, scene, before, skip, p: dict, session: str, own: bool, rules: str) -> dict:
+def _ask_openai(svc, question, selected, mcp, scene, before, skip, p: dict, session: str, own: bool, rules: str, turn: Turn) -> dict:
     import httpx
     base, key = p["base_url"].rstrip("/"), p["key"]
     fns = [{"type": "function", "function": {"name": t["name"], "description": t["description"], "parameters": t["input_schema"]}}
@@ -324,7 +326,7 @@ def _ask_openai(svc, question, selected, mcp, scene, before, skip, p: dict, sess
                         except ValueError as e:
                             out = json.dumps({"error": f"аргументи не JSON: {e}"}, ensure_ascii=False)
                         else:
-                            out = _run(svc, mcp, tc["function"]["name"], args)
+                            out = _run(svc, mcp, tc["function"]["name"], args, turn)
                         hist.append({"role": "tool", "tool_call_id": tc["id"], "content": out})
         except Exception as e:  # noqa: BLE001 — збій провайдера показуємо в UI, а не 500
             del hist[start:]
@@ -333,4 +335,4 @@ def _ask_openai(svc, question, selected, mcp, scene, before, skip, p: dict, sess
         if msg.get("tool_calls"):
             text = f"Зупинився після {MAX_TURNS} кроків, не дійшовши до відповіді. Спробуйте вужчий запит."
             finish = "tool_use"   # обірваний хід: _finish не прибирає
-        return _finish(svc, {"answer": text or "Модель не дала текстової відповіді.", "model": p["model"], "stop": finish})
+        return _finish(svc, {"answer": text or "Модель не дала текстової відповіді.", "model": p["model"], "stop": finish}, turn)

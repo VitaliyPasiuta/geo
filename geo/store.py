@@ -37,6 +37,12 @@ class Store:
         self._colors = itertools.cycle(PALETTE)
         self._layers: dict[str, tuple[list, list, STRtree]] = {}
 
+    def fork(self):
+        """Порожня сцена з тими самими шарами (сеанс сервісу)."""
+        s = Store()
+        s._layers = self._layers
+        return s
+
     def put(self, geom, *, name=None, kind=None, origin=None, props=None, id=None, shown=True):
         geom, _ = ops.validate(geom)
         if geom.is_empty:
