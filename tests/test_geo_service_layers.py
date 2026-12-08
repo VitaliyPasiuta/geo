@@ -107,6 +107,60 @@ class Tools(unittest.TestCase):
         self.assertIn("не з'єднані", S.call("route", {"a": [37.05, 48.01], "b": [37.09, 48.09]})["error"])
         self.assertIn("mode", S.call("route", {"a": [37.05, 48.01], "b": [37.05, 48.08], "mode": "fly"})["error"])
 
+    def test_route_via_and_avoid(self):
+        a, b = [37.051, 48.01], [37.05, 48.08]
+        r = ok("route", a=a, b=b, via=[[37.05, 48.05]])
+        self.assertAlmostEqual(r["length_km"], 7.78, delta=0.05)                        # проміжна точка на тій самій дорозі
+        self.assertEqual((r["via"], len(r["snap_m"]), r["bridges"]), ([[37.05, 48.05]], 3, 1))
+        cut = ok("shape", kind="circle", center=[37.05, 48.06], radius_m=300)["id"]   # перекриває єдину дорогу
+        err = S.call("route", {"a": a, "b": b, "avoid": [cut]})
+        self.assertIn("в обхід", err["error"])
+        off = ok("shape", kind="circle", center=[37.08, 48.06], radius_m=300)["id"]   # осторонь — маршрут той самий
+        self.assertAlmostEqual(ok("route", a=a, b=b, avoid=[off])["length_km"], 7.78, delta=0.05)
+        self.assertIn("у зоні обходу", S.call("route", {"a": a, "b": [37.05, 48.06], "avoid": [cut]})["error"])
+        pt = ok("shape", kind="point", points=[[37.08, 48.06]])["id"]
+        self.assertIn("не полігон", S.call("route", {"a": a, "b": b, "avoid": [pt]})["error"])
+
+    def test_line_segment_ref(self):
+        r = ok("route", a=[37.05, 48.01], b=[37.05, 48.08])
+        seg = ok("collect", refs=[f"{r['id']}@1000-3500"])                               # відрізок — звичайне посилання
+        self.assertAlmostEqual(seg["length_km"], 2.5, delta=0.005)
+        self.assertEqual(S.call("collect", {"refs": [f"{r['id']}@3000-1000"]})["code"], "bad_params")
+        self.assertIn("коротша", S.call("collect", {"refs": [f"{r['id']}@90km-95km"]})["error"])
+
+    def test_select_elevation_and_aspect(self):
+        from tests.region_fixture import dem_value
+        top = float(dem_value(*PEAK))
+        high = ok("select", within=ZONE, elev_min_m=top - 20)
+        c = S.store.get(high["id"]).geom.centroid
+        self.assertLess(abs(c.x - PEAK[0]) + abs(c.y - PEAK[1]), 0.01)                  # лише верхівка пагорба
+        self.assertIn("висота від", high["conditions"])
+        hill = ok("shape", kind="circle", center=list(PEAK), radius_m=1500)["id"]
+        south = ok("select", within=hill, aspect=["південь"], min_area_m2=1000)
+        self.assertLess(S.store.get(south["id"]).geom.centroid.y, PEAK[1])             # південні схили — нижче вершини
+        north = ok("select", within=hill, aspect=["північ"], min_area_m2=1000)
+        self.assertGreater(S.store.get(north["id"]).geom.centroid.y, PEAK[1])
+        self.assertIn("експозиція", S.call("select", {"within": hill, "aspect": ["вгору"]})["error"])
+
+    def test_find_by_name_anywhere(self):
+        r = ok("find", source="roads", where=[{"column": "name", "op": "eq", "value": "Тестова вулиця"}])
+        self.assertEqual((r["count"], r["items"][0]["class"], r["items"][0]["distance_m"]), (1, "tertiary", None))
+        w = ok("find", source="water", where=[{"column": "name", "op": "contains", "value": "тест"}])
+        self.assertEqual(w["count"], 1)
+        self.assertIn("лише за назвою", S.call("find", {"source": "roads", "where": [{"column": "class", "value": "track"}]})["error"])
+
+    def test_azimuth_kinds(self):
+        p = ok("shape", kind="point", points=[[37.05, 48.05]])["id"]
+        east = S.store.get(ok("derive", op="offset", of=p, distance_m=1000, bearing_deg=1500, azimuth_unit="mil6000")["id"]).geom
+        self.assertAlmostEqual(east.y, 48.05, delta=1e-4)                               # 1500 тисячних = 90°
+        mag = S.store.get(ok("derive", op="offset", of=p, distance_m=1000, bearing_deg=80, azimuth_kind="magnetic",
+                             declination_deg=10)["id"]).geom
+        self.assertAlmostEqual(mag.y, 48.05, delta=1e-4)
+        grid = S.store.get(ok("derive", op="offset", of=p, distance_m=1000, bearing_deg=90, azimuth_kind="grid")["id"]).geom
+        self.assertGreater(abs(grid.y - 48.05), 1e-4)                                   # дирекційний кут ≠ істинному (зближення)
+        self.assertIn("declination_deg", S.call("derive", {"op": "offset", "of": p, "distance_m": 10, "bearing_deg": 1,
+                                                           "azimuth_kind": "magnetic"})["error"])
+
     def test_errors(self):
         self.assertIn("поза районом", S.call("terrain", {"target": [36.5, 48.05]})["error"])
         self.assertIn("не полігон", S.call("select", {"within": [37.05, 48.05], "cover": ["ліс"]})["error"])

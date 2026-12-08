@@ -168,10 +168,31 @@ class CrsTest(unittest.TestCase):
         self.assertGreater(both[0]["confidence"], both[1]["confidence"])
         self.assertAlmostEqual(both[0]["lat"], 48.82, delta=0.01)
 
+    def test_mgrs(self):
+        # Вашингтонський монумент — приклад зі стандарту USNG: 18S UJ 2348 0647 ≈ 38.8895° пн. ш., 77.0352° зх. д.
+        for text in ("18S UJ 23480 06470", "18SUJ2348006470", "18S UJ 2348 0647"):
+            c = crs.parse_coords(text)
+            self.assertEqual(c[0]["format"], "mgrs", text)
+            self.assertAlmostEqual(c[0]["lat"], 38.8895, delta=0.0006, msg=text)
+            self.assertAlmostEqual(c[0]["lon"], -77.0352, delta=0.0006, msg=text)
+        # туди й назад через UTM у різних зонах і смугах, обох півкулях
+        from pyproj import Transformer
+        for lon, lat in ((37.47, 48.82), (31.2, 46.1), (24.0, 49.8), (-58.4, -34.6), (151.2, -33.9), (10.7, 59.9)):
+            zone = int((lon + 180) // 6) + 1
+            epsg = (32600 if lat >= 0 else 32700) + zone
+            e, n = Transformer.from_crs(4326, epsg, always_xy=True).transform(lon, lat)
+            col = crs._MGRS_COLS[zone % 3][int(e // 100_000) - 1]
+            row = crs._MGRS_ROWS[(int(n // 100_000) + (5 if zone % 2 == 0 else 0)) % 20]
+            band = crs.UTM_BANDS[int((lat + 80) // 8)]
+            c = crs.parse_coords(f"{zone}{band} {col}{row} {int(e % 100_000):05d} {int(n % 100_000):05d}")[0]
+            self.assertAlmostEqual(c["lat"], lat, delta=2e-5)
+            self.assertAlmostEqual(c["lon"], lon, delta=3e-5)
+        with self.assertRaisesRegex(ValueError, "MGRS"):
+            crs.parse_coords("37U DQ 1234 678")          # непарна кількість цифр
+        with self.assertRaisesRegex(ValueError, "стовпця"):
+            crs.parse_coords("37U SQ 12345 67890")       # літера S не з цієї зони
+
     def test_rejects(self):
-        for text in ("37U DQ 12345 67890", "37UDQ1234567890"):
-            with self.assertRaisesRegex(ValueError, "MGRS"):
-                crs.parse_coords(text)
         with self.assertRaises(ValueError):
             crs.parse_coords("48.82, 37.47", "epsg:3857")
         for text in ("Слов'янськ", "вул. Шевченка 12, 5", "48.82", "", "120.5 95.1"):

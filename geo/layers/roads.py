@@ -22,14 +22,18 @@ NOT_BUILT = {"proposed", "construction", "abandoned", "razed", "planned"}
 MARGIN_M = 3000.0   # запас рамки пошуку довкола a і b, щонайменше; для далеких точок — відстань між ними
 
 
-def route(region: Region, a, b, mode: str = "drive") -> dict:
-    """a, b — (lon, lat). → geometry (LineString, градуси), straight_m, snap_m [від a, від b до дороги], classes, bridges."""
+def route(region: Region, a, b, mode: str = "drive", avoid=None) -> dict:
+    """a, b — (lon, lat); avoid — полігон(и) в градусах, якими маршрут не йде (ребра доріг, що їх перетинають, викидаються).
+    → geometry (LineString, градуси), straight_m, snap_m [від a, від b до дороги], classes, bridges."""
     if mode not in MODES:
         raise ValueError(f"невідомий mode={mode!r}; доступні: {', '.join(MODES)}")
     straight = ops.distance_m(Point(a), Point(b))
     m = max(MARGIN_M, straight)
     dlon, dlat = m / m_per_deg_lon((a[1] + b[1]) / 2), m / M_PER_DEG_LAT
     bbox = (min(a[0], b[0]) - dlon, min(a[1], b[1]) - dlat, max(a[0], b[0]) + dlon, max(a[1], b[1]) + dlat)
+    if avoid is not None:   # об'їзд може вийти за рамку довкола a і b: беремо дороги й довкола зони
+        z = avoid.bounds
+        bbox = (min(bbox[0], z[0] - dlon), min(bbox[1], z[1] - dlat), max(bbox[2], z[2] + dlon), max(bbox[3], z[3] + dlat))
     skip = NOT_BUILT | (FOOT_ONLY if mode == "drive" else set())
     feats = [(g, p) for g, p in vector.query(region, "roads", bbox=bbox) if p.get("class") not in skip]
     if not feats:
@@ -49,6 +53,10 @@ def route(region: Region, a, b, mode: str = "drive") -> dict:
     u, v, line = node[inner], node[inner + 1], owner[inner]
     w = np.hypot(*(xy[inner + 1] - xy[inner]).T)
     ok = u != v
+    avoid_m = to_m(avoid) if avoid is not None else None
+    if avoid_m is not None:
+        ok &= ~shapely.intersects(shapely.linestrings(np.stack([xy[inner], xy[inner + 1]], axis=1)), avoid_m)
+    crosses = lambda p, q: avoid_m is not None and LineString([p, q]).intersects(avoid_m)   # noqa: E731 — шматок відрізка через зону
     u, v, w, line = u[ok], v[ok], w[ok], line[ok]
     # паралельні ребра між тими самими вузлами: лишаємо найкоротше (матриця їх склала б)
     key = np.minimum(u, v) * (n + 2) + np.maximum(u, v)
@@ -57,7 +65,7 @@ def route(region: Region, a, b, mode: str = "drive") -> dict:
     u, v, w, line = u[keep], v[keep], w[keep], line[keep]
 
     tree = shapely.STRtree(met)
-    ends, snap, extra = [], [], []      # ends: (номер лінії, відстань уздовж неї, точка на дорозі в градусах)
+    ends, snap, extra, qm = [], [], [], []      # qm — точки на дорозі в метрах; ends: (номер лінії, відстань уздовж неї, точка на дорозі в градусах)
     first = np.concatenate([[0], np.cumsum(shapely.get_num_coordinates(met))[:-1]])   # індекс першої вершини лінії в xy
     for k, p in enumerate((a, b)):
         pm = to_m(Point(p))
@@ -70,9 +78,13 @@ def route(region: Region, a, b, mode: str = "drive") -> dict:
         j = int(np.clip(np.searchsorted(cum, s, side="right") - 1, 0, len(c) - 2))
         ends.append((i, j, s, to_deg(q)))
         for end, d in ((j, s - cum[j]), (j + 1, cum[j + 1] - s)):   # точка на дорозі ділить свій відрізок на два ребра
-            extra.append((n + k, node[first[i] + end], max(float(d), 0.0), i))
-    if ends[0][:2] == ends[1][:2]:      # обидві точки на одному відрізку: прямий шлях уздовж нього
+            if not crosses(q.coords[0], c[end]):
+                extra.append((n + k, node[first[i] + end], max(float(d), 0.0), i))
+        qm.append(q.coords[0])
+    if ends[0][:2] == ends[1][:2] and not crosses(*qm):   # обидві точки на одному відрізку: прямий шлях уздовж нього
         extra.append((n, n + 1, abs(ends[0][2] - ends[1][2]), ends[0][0]))
+    if not extra:
+        raise ValueError("дороги між цими точками в даних не з'єднані в обхід заданих зон")
     eu, ev, ew, el = (np.array(x) for x in zip(*extra))
     u, v, w, line = np.concatenate([u, eu]), np.concatenate([v, ev]), np.concatenate([w, ew]), np.concatenate([line, el])
 
@@ -80,7 +92,8 @@ def route(region: Region, a, b, mode: str = "drive") -> dict:
     graph = coo_matrix((w + 1e-9, (u, v)), shape=(n + 2, n + 2)).tocsr()
     dist, pred = dijkstra(graph, directed=False, indices=n, return_predecessors=True)
     if not np.isfinite(dist[n + 1]):
-        raise ValueError("дороги між цими точками в даних не з'єднані" + (" для mode=drive; спробуйте mode=walk" if mode == "drive" else ""))
+        raise ValueError("дороги між цими точками в даних не з'єднані" + (" в обхід заданих зон" if avoid is not None else "")
+                         + (" для mode=drive; спробуйте mode=walk" if mode == "drive" else ""))
     path = [n + 1]
     while path[-1] != n:
         path.append(int(pred[path[-1]]))

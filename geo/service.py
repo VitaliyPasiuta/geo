@@ -37,6 +37,7 @@ MAX_SAMPLE = 100
 MAX_REFS = 5000
 MAX_ADD = 500                # об'єктів за один add
 MAX_ADD_BYTES = 50_000_000  # файл для add
+ANYWHERE_MAX = 500           # пошук за назвою без зони: стільки об'єктів шару щонайбільше
 MAX_EXPORT_VERTICES = 5000   # вершин у відповіді export; більше — simplify_m або path
 CLASS_KEYS = ("class", "highway", "waterway", "natural", "place", "man_made")
 RELATION_UK = {"disjoint": "не перетинається з", "touches": "торкається", "crosses": "перетинає", "overlaps": "частково перекривається з",
@@ -309,7 +310,7 @@ class GeoService:
         raise ValueError(f"посилання на місце має бути [lon, lat], id об'єкта або назвою; отримано {ref!r}")
 
     # Граматика посилань: id об'єкта сцени «pg3»; частина мультиоб'єкта «pg3/2» (1 — найбільша, див. parts());
-    # точка на лінії «ln3@1250» (метри від початку; також «ln3@1.25km»); об'єкт шару OSM «roads:1234» (vector.feature_ref);
+    # точка на лінії «ln3@1250» (метри від початку; також «ln3@1.25km»); відрізок лінії «ln3@1250-3400»; об'єкт шару OSM «roads:1234» (vector.feature_ref);
     # ref кандидата locate «place:137» / «coord:4»; координати [lon, lat]; назва з довідника.
     def _resolve(self, ref):
         """Геометрія за рядковим посиланням або None (тоді _loc пробує координати й назви)."""
@@ -327,6 +328,15 @@ class GeoService:
             if not 1 <= k <= len(ps):
                 raise ValueError(f"у {m[1]} лише {len(ps)} частин (1 — найбільша); отримано {ref}")
             return ps[k - 1]
+        m = re.fullmatch(r"([a-z]+\d+)@(\d+(?:\.\d+)?)(km|m)?-(\d+(?:\.\d+)?)(km|m)?", ref)
+        if m and self.store.has(m[1]):
+            g = self.store.get(m[1]).geom
+            if "Line" not in g.geom_type:
+                raise ValueError(f"{m[1]} — не лінія; «@від-до» працює лише для ліній")
+            a, b = (float(m[i]) * (1000 if m[i + 1] == "km" else 1) for i in (2, 4))
+            if not a < b:
+                raise ValueError(f"відрізок {ref}: початок має бути меншим за кінець (метри від початку лінії)")
+            return ops.segment_m(g, a, b)
         m = re.fullmatch(r"([a-z]+\d+)@(\d+(?:\.\d+)?)(km|m)?", ref)
         if m and self.store.has(m[1]):
             g = self.store.get(m[1]).geom
@@ -400,7 +410,13 @@ class GeoService:
             out["note"] = "кілька рівноцінних кандидатів — уточніть у користувача і передайте далі ref обраного"
         return out
 
-    def shape(self, kind, points=None, center=None, radius_m=None, azimuth_from=None, azimuth_to=None, name=None) -> dict:
+    @staticmethod
+    def _azimuth(value, kind, unit, declination_deg, lon, lat) -> float:
+        """Азимут будь-якого типу (true / grid — дирекційний / magnetic) в одиницях deg чи mil6000 → істинний, градуси."""
+        return CRS.to_true_azimuth(float(value), kind or "true", unit or "deg", lon, lat, declination_deg)
+
+    def shape(self, kind, points=None, center=None, radius_m=None, azimuth_from=None, azimuth_to=None, name=None,
+              azimuth_kind="true", azimuth_unit="deg", declination_deg=None) -> dict:
         if kind in ("circle", "sector"):
             if center is None or not radius_m or radius_m <= 0:
                 raise ValueError(f"{kind}: потрібні center і radius_m > 0 (метри)")
@@ -409,8 +425,10 @@ class GeoService:
                 geom, origin = ops.circle(lon, lat, float(radius_m)), f"shape(circle r={radius_m:g} m)"
             else:
                 if azimuth_from is None or azimuth_to is None:
-                    raise ValueError("sector: потрібні azimuth_from і azimuth_to (істинний азимут, градуси, за годинниковою стрілкою)")
-                geom = ops.sector(lon, lat, float(radius_m), float(azimuth_from), float(azimuth_to))
+                    raise ValueError("sector: потрібні azimuth_from і azimuth_to (за годинниковою стрілкою; тип — azimuth_kind)")
+                azimuth_from, azimuth_to = (self._azimuth(v, azimuth_kind, azimuth_unit, declination_deg, lon, lat)
+                                            for v in (azimuth_from, azimuth_to))
+                geom = ops.sector(lon, lat, float(radius_m), azimuth_from, azimuth_to)
                 origin = f"shape(sector r={radius_m:g} m, {azimuth_from:g}°→{azimuth_to:g}°)"
         elif kind in ("point", "line", "polygon"):
             pts = [self._loc(p) for p in (points or ([center] if center is not None else []))]
@@ -423,7 +441,8 @@ class GeoService:
             raise ValueError(f"невідомий kind={kind!r}; доступні: point, line, polygon, circle, sector")
         return self._put(geom, name=name, kind=kind, origin=origin)
 
-    def derive(self, op, of, distance_m=None, bearing_deg=None, name=None) -> dict:
+    def derive(self, op, of, distance_m=None, bearing_deg=None, name=None, azimuth_kind="true", azimuth_unit="deg",
+               declination_deg=None) -> dict:
         g = self._geom(of)
         if op == "buffer":
             if not distance_m:
@@ -433,7 +452,8 @@ class GeoService:
             if distance_m is None or bearing_deg is None:
                 raise ValueError("offset: потрібні bearing_deg (істинний азимут) і distance_m (метри)")
             c = g if g.geom_type == "Point" else g.centroid
-            out = Point(ops.offset(c.x, c.y, float(bearing_deg), float(distance_m)))
+            bearing_deg = self._azimuth(bearing_deg, azimuth_kind, azimuth_unit, declination_deg, c.x, c.y)
+            out = Point(ops.offset(c.x, c.y, bearing_deg, float(distance_m)))
             origin = f"derive(offset {of} {distance_m:g} m, азимут {bearing_deg:g}°)"
         elif op == "centroid":
             out, origin = g.centroid, f"derive(centroid {of})"
@@ -506,9 +526,10 @@ class GeoService:
         _check_where(where)
         zone = self._geom(within) if within is not None else None
         ref = self._geom(near) if near is not None else zone
+        capped = False
         if ref is None:
-            raise ValueError("для пошуку в шарі потрібен within (id об'єкта-зони) або near (місце) з radius_m чи nearest")
-        if region is not None:
+            hits, capped = self._anywhere(source, where, region)
+        elif region is not None:
             hits = self._vector_hits(region, source, zone, ref, radius_m, int(nearest or limit))
         elif zone is not None:
             hits = self.store.query_layer(source, geom=zone)
@@ -529,7 +550,7 @@ class GeoService:
             items.append({"ref": h.get("ref") or f"{source}#{h['index']}", "name": props.get("name") or cls or source, "class": cls,
                           "attrs": {k: v for k, v in props.items() if v not in (None, "") and k != "name" and k not in CLASS_KEYS
                                     and not k.startswith("_")},
-                          "distance_m": dist, "direction": ops.heading_name(ops.bearing_deg(ref, g)),
+                          "distance_m": dist, "direction": ops.heading_name(ops.bearing_deg(ref, g)) if ref is not None else None,
                           "inside_m": inside, "_geom": g})
         if near is not None:
             items.sort(key=lambda it: it["distance_m"])
@@ -538,8 +559,25 @@ class GeoService:
         count = len(items)
         for it in items[:limit]:
             self._remember(it["ref"], it.pop("_geom"))
-        return {"source": source, "kind": "layer", "count": count, "items": [{k: v for k, v in it.items() if k != "_geom"} for it in items[:limit]],
-                "truncated": count > limit, "inside_km": inside_total / 1000.0}
+        out = {"source": source, "kind": "layer", "count": count, "items": [{k: v for k, v in it.items() if k != "_geom"} for it in items[:limit]],
+               "truncated": count > limit, "inside_km": inside_total / 1000.0}
+        if capped:
+            out["note"] = f"пошук по всьому району зупинився на {ANYWHERE_MAX} об'єктах — уточніть назву або задайте зону"
+        return out
+
+    def _anywhere(self, source, where, region) -> tuple[list[dict], bool]:
+        """Об'єкти шару без зони — лише за умовою на name (інакше це вивантаження всього шару). → (hits, обрізано)."""
+        by_name = [w for w in where or [] if w.get("column") == "name" and w.get("op", "eq") in ("eq", "contains")
+                   and isinstance(w.get("value"), str) and w["value"].strip()]
+        if not by_name:
+            raise ValueError("без within чи near шар шукаю лише за назвою: where=[{\"column\": \"name\", \"op\": \"eq\" або "
+                             "\"contains\", \"value\": ...}]; для іншого задайте зону (within) або місце (near)")
+        if region is None:
+            return [{**h, "distance_m": None} for h in self.store.query_layer(source)], False
+        w = by_name[0]
+        sql, val = ("name = ?", w["value"]) if w.get("op", "eq") == "eq" else ("lower(name) like ?", f"%{w['value'].strip().lower()}%")
+        rows = vector.query(region, source, where_sql=sql, params=[val], limit=ANYWHERE_MAX + 1)
+        return [{"ref": p.pop("_ref"), "geom": g, "props": p, "distance_m": None} for g, p in rows[:ANYWHERE_MAX]], len(rows) > ANYWHERE_MAX
 
     def aggregate(self, source, by, measure=None, agg="count", within=None, where=None, time_from=None, time_to=None, limit=50) -> dict:
         if not self.tables.has(source):
@@ -747,13 +785,14 @@ class GeoService:
 
     def select(self, within, cover=None, slope_min_pct=None, slope_max_pct=None, canopy_min_m=None, canopy_max_m=None,
                road_dist_min_m=None, road_dist_max_m=None, water_dist_min_m=None, water_dist_max_m=None, landform=None,
-               min_area_m2=10000, name=None) -> dict:
+               elev_min_m=None, elev_max_m=None, aspect=None, min_area_m2=10000, name=None) -> dict:
         from .layers import select as S
         r, zone = self._region_geom(within, polygon=True)
         res = S.find(r, zone, cover=[cover] if isinstance(cover, (str, int)) else cover,
                      slope_min_pct=slope_min_pct, slope_max_pct=slope_max_pct, canopy_min_m=canopy_min_m, canopy_max_m=canopy_max_m,
                      road_dist_min_m=road_dist_min_m, road_dist_max_m=road_dist_max_m, water_dist_min_m=water_dist_min_m,
                      water_dist_max_m=water_dist_max_m, landform=[landform] if isinstance(landform, str) else landform,
+                     elev_min_m=elev_min_m, elev_max_m=elev_max_m, aspect=[aspect] if isinstance(aspect, str) else aspect,
                      min_area_m2=float(min_area_m2))
         g = res.pop("geometry", None)
         if g is None or g.is_empty:
@@ -836,15 +875,37 @@ class GeoService:
             p["ref"] = f"{lid}@{p['dist_m']}"
         return {"line": lid, **out, "overlays": self._overlays(lid, g)}
 
-    def route(self, a, b, mode="drive", name=None) -> dict:
+    def route(self, a, b, mode="drive", name=None, via=None, avoid=None) -> dict:
         from .layers import roads
         r = R.require()
-        pa, pb = self._loc(a), self._loc(b)
-        for p in (pa, pb):
+        stops = [a, *([via] if isinstance(via, str) else via or []), b]
+        pts = [self._loc(x) for x in stops]
+        for p in pts:
             r.check(*p)
-        res = roads.route(r, pa, pb, mode)
-        obj = self._put(res.pop("geometry"), name=name or "маршрут дорогами", kind="route", origin=f"route({a} → {b}, {mode})")
-        return {"id": obj["id"], "length_km": obj.get("length_km"), **res, "sources": [r.source("roads")]}
+        zone = None
+        if avoid:
+            avoid = [avoid] if isinstance(avoid, str) else list(avoid)
+            gs = [self._geom(x) for x in avoid]
+            flat = [x for x, g in zip(avoid, gs) if g.geom_type not in ("Polygon", "MultiPolygon")]
+            if flat:
+                raise ValueError(f"avoid — лише зони (полігони); {flat} не полігон: зробіть geo_derive buffer і передайте його id")
+            zone = unary_union(gs)
+            inside = [x for x, p in zip(stops, pts) if zone.covers(Point(p))]
+            if inside:
+                raise ValueError(f"{inside} лежить у зоні обходу — маршрут туди не прокласти; приберіть точку або зону")
+        legs = [roads.route(r, p, q, mode, avoid=zone) for p, q in zip(pts, pts[1:])]
+        coords = [c for i, leg in enumerate(legs) for c in list(leg["geometry"].coords)[1 if i else 0:]]
+        by = {}
+        for leg in legs:
+            for c in leg["classes"]:
+                by[c["class"]] = by.get(c["class"], 0.0) + c["km"]
+        origin = f"route({a} → {b}, {mode}" + (f", через {stops[1:-1]}" if len(stops) > 2 else "") + (f", в обхід {avoid}" if zone else "") + ")"
+        obj = self._put(LineString(coords), name=name or "маршрут дорогами", kind="route", origin=origin)
+        return {"id": obj["id"], "length_km": obj.get("length_km"), "mode": mode, "straight_m": round(ops.distance_m(Point(pts[0]), Point(pts[-1]))),
+                "snap_m": [legs[0]["snap_m"][0], *(leg["snap_m"][1] for leg in legs)],
+                "classes": [{"class": c, "km": round(km, 2)} for c, km in sorted(by.items(), key=lambda kv: -kv[1])],
+                "bridges": sum(leg["bridges"] for leg in legs), **({"via": stops[1:-1]} if len(stops) > 2 else {}),
+                **({"avoid": avoid} if zone else {}), "sources": [r.source("roads")]}
 
     OVERLAY_TOL_M = 10.0   # лінійні об'єкти, що лежать на лінії (шматки того самого маршруту), шукаємо в цій смузі
 

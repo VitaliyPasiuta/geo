@@ -44,6 +44,21 @@ def call(tool: str, params: Optional[dict] = Body(None), src: str = "mcp", sessi
     return _svc(session).call(tool, params, src)
 
 
+@router.post("/ask")
+def ask(body: dict = Body(...), session: str = ""):
+    """Питання словами вбудованому агентові: {"question", "selected"?} → answer, objects (id на сцені сеансу), model.
+    Модель і ключ — сервера; споживач, що рахує ліміти чи ключі сам, має закрити цей маршрут у себе."""
+    q = body.get("question")
+    if not isinstance(q, str) or not q.strip() or len(q) > 4000:
+        raise HTTPException(400, "потрібне поле question: текст до 4000 знаків")
+    sel = body.get("selected")
+    if sel is not None and not (isinstance(sel, list) and all(isinstance(x, str) for x in sel)):
+        raise HTTPException(400, "selected — список id об'єктів")
+    from . import agent
+    svc = _svc(session)
+    return agent.delegate(svc, q.strip(), session=session, selected=sel)
+
+
 @router.get("/info")
 def info(session: str = ""):
     out = _svc(session)._call("info")      # без запису в журнал кроків: UI питає це часто

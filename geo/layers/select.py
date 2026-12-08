@@ -15,9 +15,11 @@ from .region import Region
 def find(region: Region, zone, cover: list[str] | None = None, slope_min_pct: float | None = None, slope_max_pct: float | None = None,
          canopy_min_m: float | None = None, canopy_max_m: float | None = None, road_dist_min_m: float | None = None,
          road_dist_max_m: float | None = None, water_dist_min_m: float | None = None, water_dist_max_m: float | None = None,
-         landform: list[str] | None = None, min_area_m2: float = 10_000, max_cells: int = 4_000_000) -> dict:
+         landform: list[str] | None = None, elev_min_m: float | None = None, elev_max_m: float | None = None,
+         aspect: list[str] | None = None, min_area_m2: float = 10_000, max_cells: int = 4_000_000) -> dict:
     """zone — полігон пошуку. cover — назви класів із cover.CLASSES («ліс», «рілля»...) або коди;
-    landform — назви з landform.LANDFORMS. Усі умови через «і»; None = умова не діє.
+    landform — назви з landform.LANDFORMS; elev_*_m — висота над рівнем моря; aspect — куди дивиться схил (ops.WINDS: «північ»…
+    «північний захід», сектор ±22,5°; рівні ділянки зі схилом < ASPECT_FLAT_PCT не мають експозиції). Усі умови через «і»; None = умова не діє.
     Повертає {"geometry": shapely (Multi)Polygon | None, "area_km2", "parts", "share_of_zone", "res_m",
               "conditions": текст умов українською, "sources": [...]}.
     Дрібні частини < min_area_m2 відкидаються. Сітка — крок DEM (30 м) або грубіша, якщо зона велика (res_m це показує).
@@ -46,6 +48,16 @@ def find(region: Region, zone, cover: list[str] | None = None, slope_min_pct: fl
         if _on(lo, hi):
             ok &= _between(_distance(region, layer, dem, max(v for v in (lo, hi) if v is not None)), lo, hi)
             text.append(_dist_text(what, lo, hi))
+    if _on(elev_min_m, elev_max_m):
+        ok &= _between(dem.data, elev_min_m, elev_max_m)
+        text.append(_range_text("висота", elev_min_m, elev_max_m, " м"))
+    if aspect:
+        bad = [a for a in aspect if a not in ops.WINDS]
+        if bad:
+            raise ValueError(f"невідома експозиція {bad}; доступні: {', '.join(ops.WINDS)}")
+        sector = (np.floor((raster.aspect_deg(dem) + 22.5) / 45) % 8).astype(int)
+        ok &= np.isin(sector, [ops.WINDS.index(a) for a in aspect]) & (raster.slope_pct(dem) >= ASPECT_FLAT_PCT)
+        text.append("схили на " + " або ".join(aspect))
     if landform:
         idx = [_landform_code(n) for n in landform]
         try:
@@ -71,6 +83,9 @@ def find(region: Region, zone, cover: list[str] | None = None, slope_min_pct: fl
             "share_of_zone": round(area / zone_area, 4) if zone_area else 0.0, "res_m": round((dem.dx_m + dem.dy_m) / 2),
             "conditions": "; ".join(text) if text else "без умов (уся зона)",
             "sources": [region.source(l) for l in dict.fromkeys(needed)]}
+
+
+ASPECT_FLAT_PCT = 2.0   # рівніші клітини експозиції не мають
 
 
 def _on(lo, hi) -> bool:

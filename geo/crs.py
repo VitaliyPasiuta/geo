@@ -24,7 +24,31 @@ def _comp(i):
 
 _PAIR = re.compile(rf"\s*{_comp(1)}(?:\s*[;,/]\s*|\s+|(?<=\D)){_comp(2)}\s*", re.I)
 _UTM = re.compile(rf"\s*(\d{{1,2}})\s*([C-HJ-NP-X])?\s+(\d{{6}}(?:[.,]\d+)?)\s*[;,\s]\s*(\d{{6,7}}(?:[.,]\d+)?)\s*", re.I)
-_MGRS = re.compile(r"\s*\d{1,2}\s*[C-HJ-NP-X]\s*[A-HJ-NP-Z]{2}\s*(?:\d\s*){2,10}", re.I)
+_MGRS = re.compile(r"\s*(\d{1,2})\s*([C-HJ-NP-X])\s*([A-HJ-NP-Z])([A-HJ-NP-V])\s*((?:\d\s*){2,10})", re.I)
+_MGRS_COLS = ("STUVWXYZ", "ABCDEFGH", "JKLMNPQR")   # літери стовпців 100 км за zone % 3
+_MGRS_ROWS = "ABCDEFGHJKLMNPQRSTUV"                   # літери рядів 100 км; у парних зонах відлік зсунуто на 5 (з F)
+
+
+def _mgrs(m):
+    """MGRS → (lon, lat, точність у метрах). Через UTM: квадрат 100 км з двох літер, північ — найменша, що лягає в смугу широт."""
+    zone, band, col, row = int(m[1]), m[2].upper(), m[3].upper(), m[4].upper()
+    digits = re.sub(r"\s", "", m[5])
+    if not 1 <= zone <= 60 or len(digits) % 2:
+        raise ValueError(f"MGRS «{m[0].strip()}»: зона 1–60 і парна кількість цифр (схід і північ порівну)")
+    if col not in _MGRS_COLS[zone % 3]:
+        raise ValueError(f"MGRS «{m[0].strip()}»: літера стовпця {col} не буває в зоні {zone}")
+    k = len(digits) // 2
+    scale = 10 ** (5 - k)
+    east = (_MGRS_COLS[zone % 3].index(col) + 1) * 100_000 + int(digits[:k] or 0) * scale
+    north = ((_MGRS_ROWS.index(row) - (5 if zone % 2 == 0 else 0)) % 20) * 100_000 + int(digits[k:] or 0) * scale
+    epsg = (32600 if band >= "N" else 32700) + zone
+    lat0 = -80 + 8 * UTM_BANDS.index(band)              # південна межа смуги
+    lon0 = zone * 6 - 183                               # осьовий меридіан: північ на межі смуги тут найменша
+    _, n0 = Transformer.from_crs(4326, epsg, always_xy=True).transform(lon0, lat0)
+    while north < n0 - 100_000:   # запас на квадрат: смуга і квадрат межують не по прямій
+        north += 2_000_000
+    lon, lat = Transformer.from_crs(epsg, 4326, always_xy=True).transform(east + scale / 2, north + scale / 2)
+    return lon, lat, scale
 
 
 def _num(s):
@@ -85,8 +109,10 @@ def parse_coords(text, crs=None):
     if crs is not None and crs not in CRS_HINTS:
         raise ValueError(f"невідома система координат {crs!r}; доступні: {', '.join(CRS_HINTS)}")
     text = (text or "").strip()
-    if _MGRS.fullmatch(text):
-        raise ValueError("MGRS у цьому зрізі не підтримується")
+    m = _MGRS.fullmatch(text)
+    if m:
+        lon, lat, scale = _mgrs(m)
+        return [_cand(lon, lat, "mgrs", f"MGRS (WGS84 / UTM {m[1]})", f"MGRS, точність {scale} м (центр квадрата)", 0.95)]
     m = _UTM.fullmatch(text)
     if m:
         zone, band = int(m[1]), (m[2] or "N").upper()

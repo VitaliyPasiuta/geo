@@ -53,7 +53,7 @@ SYSTEM = """Ти — геомодуль: відповідаєш на довіл�
    Кроки не переказуй — користувач бачить їх окремо.
 8. Посилання. Усе, що інструмент назвав, можна передати далі за ref у будь-який інший інструмент:
    pg3, ln5, pt2 — об'єкт сцени; pg3/2 — його 2-га частина (1 — найбільша / найдовша);
-   ln5@1200 або ln5@1.2km — точка на лінії за відстанню від початку; roads:308272 — об'єкт шару OSM (стабільний);
+   ln5@1200 або ln5@1.2km — точка на лінії за відстанню від початку; ln5@1200-3400 — відрізок лінії (профіль дає такі проміжки); roads:308272 — об'єкт шару OSM (стабільний);
    place:137, coord:4 — кандидат geo_locate.
 9. Складай інструменти, а не шукай готовий параметр:
    - умова відстані до будь-чого («далі / ближче 500 м від забудови, доріг, води») = знайти чи зібрати (geo_select / geo_find /
@@ -249,9 +249,10 @@ def ask(svc, question: str, selected=None, mcp=None, scene: dict | None = None, 
     (сцену сеансу задає svc: передайте svc.session(session), щоб і об'єкти були окремі).
     rules — правила споживача для його інструментів (mcp): дописуються до системних правил."""
     if not llm and not has_credentials():
-        return {"error": f"немає ключа для моделі «{PROFILES[_profile]['label']}»",
+        return {"error": f"немає ключа для моделі «{PROFILES[_profile]['label']}»", "code": "no_model",
                 "hint": f"export {PROFILES[_profile]['key_env']}=… і перезапустіть сервер, або перемкніть модель"}
     p = llm or {**PROFILES[_profile], "key": os.environ.get(PROFILES[_profile]["key_env"])}
+    skip = frozenset(skip) | {"geo_ask"}   # агент сам є geo_ask: питати себе ж не має
     turn = Turn(svc.store.ids())
     if p["kind"] == "openai":
         return _ask_openai(svc, question, selected, mcp or default_mcp(), scene, before, skip, p, session, bool(llm), rules, turn)
@@ -277,11 +278,22 @@ def ask(svc, question: str, selected=None, mcp=None, scene: dict | None = None, 
                     for b in resp.content if b.type == "tool_use"]})
         except anthropic.APIError as e:
             del hist[start:]   # обірваний хід (tool_use без tool_result) зламав би наступний запит
-            return {"error": f"модель недоступна: {type(e).__name__}", "hint": _hint(e, p["key"])}
+            return {"error": f"модель недоступна: {type(e).__name__}", "code": "model_error", "hint": _hint(e, p["key"])}
         text = "\n".join(b.text for b in resp.content if b.type == "text").strip()
         if resp.stop_reason == "tool_use":
             text = f"Зупинився після {MAX_TURNS} кроків, не дійшовши до відповіді. Спробуйте вужчий запит."
         return _finish(svc, {"answer": text or "Модель не дала текстової відповіді.", "model": p["model"], "stop": resp.stop_reason}, turn)
+
+
+def delegate(svc, question: str, session: str = "", selected=None) -> dict:
+    """Запит словами від іншого агента (geo_ask, POST /api/geo/ask): відповідь і id об'єктів, що лишилися на сцені після неї.
+    Модель і ключ — профіль сервера; розмова продовжується в межах session."""
+    before = set(svc.store.ids())
+    out = ask(svc, question, selected, session=session)
+    if out.get("error"):
+        return out
+    return {"answer": out["answer"], "objects": [i for i in svc.store.ids() if i not in before], "model": out.get("model"),
+            **({"stop": "max_turns"} if out.get("stop") == "tool_use" else {})}
 
 
 # ---------- OpenAI-сумісний провайдер (OpenAI, OpenRouter, vLLM, Ollama): kind="openai" ----------
@@ -330,7 +342,7 @@ def _ask_openai(svc, question, selected, mcp, scene, before, skip, p: dict, sess
                         hist.append({"role": "tool", "tool_call_id": tc["id"], "content": out})
         except Exception as e:  # noqa: BLE001 — збій провайдера показуємо в UI, а не 500
             del hist[start:]
-            return {"error": f"модель недоступна: {type(e).__name__}", "hint": _hint(e, key)}
+            return {"error": f"модель недоступна: {type(e).__name__}", "code": "model_error", "hint": _hint(e, key)}
         text = (msg.get("content") or "").strip()
         if msg.get("tool_calls"):
             text = f"Зупинився після {MAX_TURNS} кроків, не дійшовши до відповіді. Спробуйте вужчий запит."

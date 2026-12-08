@@ -186,5 +186,56 @@ class Mcp(unittest.TestCase):
             self.assertEqual(c.get("/mcp", headers={"Authorization": "Bearer s3cret-token"}).status_code, 200)
 
 
+class Ask(unittest.TestCase):
+    def tearDown(self):
+        GA._SVC = None
+        M._SVC = None
+
+    def test_delegate_returns_answer_and_kept_objects(self):
+        from geo import agent as G
+        s = GeoService().session("x")
+
+        def fake(svc, question, selected=None, **kw):
+            svc.call("add", {"geojson": SQUARE})
+            return {"answer": "квадрат (pg1)", "model": "m", "stop": "end_turn"}
+        with mock.patch.object(G, "ask", side_effect=fake) as ask:
+            out = G.delegate(s, "намалюй квадрат", session="x")
+        self.assertEqual(out, {"answer": "квадрат (pg1)", "objects": ["pg1"], "model": "m"})
+        self.assertEqual(ask.call_args.kwargs["session"], "x")
+        with mock.patch.object(G, "has_credentials", return_value=False):
+            self.assertEqual(G.delegate(s, "x")["code"], "no_model")
+
+    def test_agent_never_sees_geo_ask(self):
+        from geo import agent as G
+        seen = {}
+
+        def fake_openai(svc, question, selected, mcp, scene, before, skip, *rest):
+            seen["skip"] = skip
+            return {"answer": "ok"}
+        with mock.patch.object(G, "_ask_openai", side_effect=fake_openai):
+            G.ask(GeoService(), "x", llm={"kind": "openai", "model": "m", "key": "k", "base_url": "https://example.invalid"})
+        self.assertIn("geo_ask", seen["skip"])
+        self.assertNotIn("geo_ask", {t["name"] for t in G.tools(G.default_mcp(), seen["skip"])})
+
+    def test_http_and_mcp_entries(self):
+        from geo import agent as G
+        app = FastAPI()
+        app.include_router(GA.router)
+        c = TestClient(app)
+        with mock.patch.object(G, "delegate", return_value={"answer": "так", "objects": [], "model": "m"}) as d:
+            self.assertEqual(c.post("/api/geo/ask?session=a", json={"question": "де ліс?"}).json()["answer"], "так")
+            self.assertEqual((d.call_args.args[1], d.call_args.kwargs["session"]), ("де ліс?", "a"))
+            self.assertIs(d.call_args.args[0], GA.service().session("a"))
+            self.assertEqual(c.post("/api/geo/ask", json={"question": ""}).status_code, 400)
+            self.assertEqual(c.post("/api/geo/ask", json={"question": "x", "selected": "pg1"}).status_code, 400)
+            tok = M._SESSION.set("mcp-9")
+            try:
+                r = asyncio.run(M.build().call_tool("geo_ask", {"question": "що тут?"}))
+            finally:
+                M._SESSION.reset(tok)
+            self.assertEqual(d.call_args.kwargs["session"], "mcp-9")
+        self.assertFalse(r.is_error)
+
+
 if __name__ == "__main__":
     unittest.main()

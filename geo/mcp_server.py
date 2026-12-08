@@ -34,12 +34,13 @@ INSTRUCTIONS = (
     "Передавай назви та id об'єктів, а не координати; відстані в метрах; на неоднозначну назву повертаються кандидати — уточни "
     "в користувача. Відповідаючи про місцевість, називай рік шару з поля sources. "
     "Посилання: усе, що інструмент назвав, передається далі за ref — pg3 (об'єкт сцени), pg3/2 (частина, 1 — найбільша), "
-    "ln5@1200 (точка на лінії, м від початку), roads:308272 (об'єкт шару OSM), place:137 (кандидат geo_locate). "
+    "ln5@1200 (точка на лінії, м від початку), ln5@1200-3400 (відрізок лінії), roads:308272 (об'єкт шару OSM), place:137 (кандидат geo_locate). "
     "Складання: «далі / ближче N м від X» = geo_select / geo_find / geo_collect → geo_derive buffer → geo_combine difference "
     "або intersection; «найбільша / найвища / найближча частина» = geo_pick; «усі X одним об'єктом» = geo_collect; "
     "міст, брід, покриття — where у geo_find (атрибути — у geo_info). Багато однакових викликів — ознака, що є один на весь набір. "
     "Перш ніж заявити, що умову виконано, перевір geo_relate / geo_terrain; суперечність називай прямо. "
     "Обмін геометрією: geo_add кладе твій GeoJSON на сцену, geo_export віддає об'єкти як GeoJSON. "
+    "geo_ask — віддати питання цілком вбудованому агентові модуля (потрібна модель на сервері). "
     "Помилка має поле code (ambiguous, not_found, outside_region, layer_missing, no_region, bad_params, unknown_tool, internal). "
     "Проміжні об'єкти прибирай geo_remove; об'єкти користувача — лише на його прохання.")
 
@@ -131,7 +132,7 @@ def register(mcp: MCPServer) -> None:
 
     @mcp.tool()
     def geo_locate(query: str, near: Optional[Ref] = None, limit: int = 5, crs: Optional[Literal["wgs84", "ucs2000", "sk42", "utm"]] = None) -> dict:
-        """Знайти місце за текстом: координати в будь-якому записі (десяткові, градуси-мінути-секунди, UTM, прямокутні Гаусса—Крюгера
+        """Знайти місце за текстом: координати в будь-якому записі (десяткові, градуси-мінути-секунди, UTM, MGRS, прямокутні Гаусса—Крюгера
         УСК-2000 / СК-42) або назва населеного пункту чи області. Використовуй першим, коли користувач називає місце словами чи числами.
         Повертає кандидатів із ref, назвою, областю (admin) і ознаку resolved. Якщо resolved=false — кандидатів кілька
         (однойменні села, невідома система координат): не вгадуй, запитай користувача і передавай далі ref обраного кандидата.
@@ -141,22 +142,29 @@ def register(mcp: MCPServer) -> None:
     @mcp.tool()
     def geo_shape(kind: Literal["point", "line", "polygon", "circle", "sector"], points: Optional[list] = None, center: Optional[Ref] = None,
                   radius_m: Optional[float] = None, azimuth_from: Optional[float] = None, azimuth_to: Optional[float] = None,
-                  name: Optional[str] = None) -> dict:
+                  name: Optional[str] = None, azimuth_kind: Literal["true", "grid", "magnetic"] = "true", azimuth_unit: Literal["deg", "mil6000"] = "deg",
+                  declination_deg: Optional[float] = None) -> dict:
         """Створити геометричний об'єкт на сцені й отримати його id (pt1, ln2, pg3...) та розміри.
-        circle / sector: center + radius_m у метрах (sector ще azimuth_from → azimuth_to, істинний азимут у градусах за годинниковою стрілкою).
+        circle / sector: center + radius_m у метрах (sector ще azimuth_from → azimuth_to за годинниковою стрілкою).
+        Азимути: azimuth_kind true — істинний, grid — дирекційний кут (з поправкою на зближення меридіанів), magnetic — магнітний
+        (потрібне схилення declination_deg, східне додатне); azimuth_unit deg — градуси, mil6000 — тисячні (поділки кутоміра, 6000 у колі).
         point / line / polygon: points — список місць (1 / ≥2 / ≥3).
         Місце (center, елемент points) — це назва («Новоселівка»), id наявного об'єкта, ref кандидата з geo_locate або [lon, lat].
         Передавай назви та id, а не координати: ядро знайде їх саме. Якщо назва неоднозначна, повернеться error зі списком candidates —
         запитай користувача. Далі в інших інструментах посилайся на об'єкт за його id."""
-        return call("shape", kind=kind, points=points, center=center, radius_m=radius_m, azimuth_from=azimuth_from, azimuth_to=azimuth_to, name=name)
+        return call("shape", kind=kind, points=points, center=center, radius_m=radius_m, azimuth_from=azimuth_from, azimuth_to=azimuth_to, name=name,
+                    azimuth_kind=azimuth_kind, azimuth_unit=azimuth_unit, declination_deg=declination_deg)
 
     @mcp.tool()
     def geo_derive(op: Literal["buffer", "offset", "centroid", "hull", "envelope"], of: str, distance_m: Optional[float] = None,
-                   bearing_deg: Optional[float] = None, name: Optional[str] = None) -> dict:
+                   bearing_deg: Optional[float] = None, name: Optional[str] = None, azimuth_kind: Literal["true", "grid", "magnetic"] = "true", azimuth_unit: Literal["deg", "mil6000"] = "deg",
+                   declination_deg: Optional[float] = None) -> dict:
         """Побудувати новий об'єкт з наявного (of — його id): buffer — смуга/зона на distance_m метрів навколо;
-        offset — точка, зміщена на distance_m метрів за істинним азимутом bearing_deg; centroid — центр; hull — опукла оболонка;
+        offset — точка, зміщена на distance_m метрів за азимутом bearing_deg (тип і одиниці — azimuth_kind / azimuth_unit, як у
+        geo_shape; за замовчуванням істинний у градусах); centroid — центр; hull — опукла оболонка;
         envelope — охопний прямокутник. Повертає id і розміри нового об'єкта. Усі відстані в метрах."""
-        return call("derive", op=op, of=of, distance_m=distance_m, bearing_deg=bearing_deg, name=name)
+        return call("derive", op=op, of=of, distance_m=distance_m, bearing_deg=bearing_deg, name=name, azimuth_kind=azimuth_kind,
+                    azimuth_unit=azimuth_unit, declination_deg=declination_deg)
 
     @mcp.tool()
     def geo_combine(op: Literal["intersection", "union", "difference"], a: str, b: str, name: Optional[str] = None) -> dict:
@@ -177,7 +185,8 @@ def register(mcp: MCPServer) -> None:
                  time_to: Optional[str] = None, limit: int = 20) -> dict:
         """Що є в зоні або поруч. source — шар карти (roads, water, places; у районі ще rail, power, landuse, buildings — див. geo_info)
         або назва завантаженого набору даних. within — id об'єкта-зони; near — місце (id, назва, ref або [lon, lat]) разом із radius_m
-        (метри) або nearest (k найближчих). Для шарів повертає об'єкти: ref («roads:308272» — стабільний, приймає будь-який інструмент
+        (метри) або nearest (k найближчих); без within і near шар шукається по всьому району, але лише за назвою
+        (where з column=name, op eq або contains: «де річка Сіверський Донець»). Для шарів повертає об'єкти: ref («roads:308272» — стабільний, приймає будь-який інструмент
         як of/a/b/within/near), назва, клас, attrs (теги OSM: bridge, ford, surface, intermittent, voltage...), відстань у метрах, напрям,
         довжина всередині зони (inside_m, разом inside_km). Для набору даних — лише кількість рядків (розподіли дає geo_aggregate).
         where — список умов [{"column": "...", "op": "eq|ne|in|gt|ge|lt|le|between|contains", "value": ...}]; для шарів — будь-який
@@ -241,16 +250,21 @@ def register(mcp: MCPServer) -> None:
                    canopy_min_m: Optional[float] = None, canopy_max_m: Optional[float] = None, road_dist_min_m: Optional[float] = None,
                    road_dist_max_m: Optional[float] = None, water_dist_min_m: Optional[float] = None, water_dist_max_m: Optional[float] = None,
                    landform: Optional[list[Literal["вершина", "гребінь", "схил", "рівнина", "балка", "долина"]]] = None,
+                   elev_min_m: Optional[float] = None, elev_max_m: Optional[float] = None,
+                   aspect: Optional[list[Literal["північ", "північний схід", "схід", "південний схід", "південь", "південний захід",
+                                                 "захід", "північний захід"]]] = None,
                    min_area_m2: float = 10000, name: Optional[str] = None) -> dict:
         """Знайти в зоні within (id полігону) ділянки, що задовольняють усі умови разом, і покласти їх на сцену одним об'єктом.
         cover — класи покриву: ліс, чагарники, луки й трави, рілля, забудова, голий ґрунт, вода, болота й заболочені;
         slope_*_pct — схил у % (100 % = 45°); canopy_*_m — висота рослинності, м; road_dist_* / water_dist_* — відстань до дороги чи води, м;
-        landform — форми рельєфу. Не задана умова не діє. Дрібні частини < min_area_m2 відкидаються.
+        landform — форми рельєфу; elev_*_m — висота над рівнем моря, м; aspect — куди дивиться схил («північні схили» = ["північ"],
+        сектор ±22,5°, рівні ділянки не мають експозиції). Не задана умова не діє. Дрібні частини < min_area_m2 відкидаються.
         Повертає id об'єкта, площу, кількість частин, частку зони, умови текстом і джерела з роками;
         largest — до 5 найбільших частин з ref «pg3/1» (1 — найбільша) і площею: ref працює в будь-якому інструменті."""
         return call("select", within=within, cover=cover, slope_min_pct=slope_min_pct, slope_max_pct=slope_max_pct,
                     canopy_min_m=canopy_min_m, canopy_max_m=canopy_max_m, road_dist_min_m=road_dist_min_m, road_dist_max_m=road_dist_max_m,
-                    water_dist_min_m=water_dist_min_m, water_dist_max_m=water_dist_max_m, landform=landform, min_area_m2=min_area_m2, name=name)
+                    water_dist_min_m=water_dist_min_m, water_dist_max_m=water_dist_max_m, landform=landform, elev_min_m=elev_min_m,
+                    elev_max_m=elev_max_m, aspect=aspect, min_area_m2=min_area_m2, name=name)
 
     @mcp.tool()
     def geo_features(within: str, kind: Literal["ridge", "valley", "peak", "steep", "flat", "drainage"], limit: int = 20,
@@ -283,14 +297,17 @@ def register(mcp: MCPServer) -> None:
         return call("profile", target=target, n=n)
 
     @mcp.tool()
-    def geo_route(a: Ref, b: Ref, mode: Literal["drive", "walk"] = "drive", name: Optional[str] = None) -> dict:
+    def geo_route(a: Ref, b: Ref, mode: Literal["drive", "walk"] = "drive", name: Optional[str] = None,
+                  via: Optional[list[Ref]] = None, avoid: Optional[list[str]] = None) -> dict:
         """Маршрут дорогами від a до b (id точки, назва, ref або [lon, lat]): найкоротший шлях мережею доріг району (OSM).
-        mode: drive — без стежок і пішохідних доріжок; walk — усіма дорогами й стежками. Кладе лінію маршруту на сцену й повертає
+        mode: drive — без стежок і пішохідних доріжок; walk — усіма дорогами й стежками. via — місця, через які пройти, по черзі;
+        avoid — id зон (полігонів), якими не їхати: дороги через них не використовуються (точку чи лінію спершу обведіть
+        geo_derive buffer). Кладе лінію маршруту на сцену й повертає
         її id, довжину, відстань навпростець (straight_m), скільки метрів від a і b до найближчої дороги (snap_m), довжину за
         класами доріг і кількість мостів. Профіль висот і перетини води вздовж маршруту — geo_profile(target=id).
         Рахується лише довжина: без швидкостей, одностороннього руху й заборон. Якщо дороги між точками в даних не з'єднані,
         повертає помилку — тоді так і скажи, а не видавай пряму лінію за маршрут."""
-        return call("route", a=a, b=b, mode=mode, name=name)
+        return call("route", a=a, b=b, mode=mode, name=name, via=via, avoid=avoid)
 
     @mcp.tool()
     def geo_remove(targets: Optional[list[str]] = None, keep: Optional[list[str]] = None, all: bool = False,
@@ -303,6 +320,18 @@ def register(mcp: MCPServer) -> None:
         Проміжні об'єкти (буфери, шматки перетинів) прибирай сам, коли вони більше не потрібні; автоматично їх прибирає лише
         вбудований агент модуля після своєї відповіді."""
         return call("remove", targets=targets, keep=keep, all=all or None, include_user=include_user or None)
+
+    @mcp.tool()
+    def geo_ask(question: str) -> dict:
+        """Віддати питання про місцевість цілком агентові геомодуля: він сам вибере й викличе інструменти geo_* і відповість
+        словами. Повертає answer (текст українською), objects — id об'єктів, які він лишив на сцені (далі їх можна передавати
+        в інші geo_* чи geo_export), і model. Розмова продовжується між викликами в межах MCP-сеансу. Повільніше й дорожче за
+        прямі виклики інструментів (модель, 10–60 с); якщо на сервері немає ключа моделі — помилка з code=no_model."""
+        if _api():
+            return post("/api/geo/ask", {"question": question})
+        from . import agent
+        sid = _session()
+        return agent.delegate(service().session(sid), question, session=sid)
 
     @mcp.tool()
     def geo_add(geojson: Optional[dict] = None, path: Optional[str] = None, name: Optional[str] = None) -> dict:

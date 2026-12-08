@@ -184,6 +184,20 @@ def relate(a, b, tolerance_m=1.0):
     }
 
 
+def segment_m(line, start_m: float, end_m: float):
+    """Відрізок лінії (або мультилінії, частини по черзі) від start_m до end_m метрів від початку; за межею — до кінця лінії."""
+    from shapely.ops import substring
+    to_m, to_deg = local_proj(line)
+    lm = to_m(line)
+    if lm.geom_type == "MultiLineString":
+        lm = shapely.line_merge(lm)
+    if lm.geom_type != "LineString":
+        raise ValueError("відрізок береться лише з неперервної лінії; ця складається з кількох окремих частин")
+    if start_m >= lm.length:
+        raise ValueError(f"лінія коротша ({lm.length:.0f} м), ніж початок відрізка ({start_m:.0f} м)")
+    return to_deg(substring(lm, max(0.0, start_m), min(end_m, lm.length)))
+
+
 def point_along_m(line, dist_m: float):
     """Точка на лінії (або мультилінії, частини по черзі) за dist_m метрів від початку; за межею — кінець лінії."""
     to_m, to_deg = local_proj(line)

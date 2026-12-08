@@ -18,7 +18,7 @@ pip install -e ".[server,agent]"
 В інший проєкт — з репозиторію, закріпивши версію:
 
 ```sh
-pip install "geomodule[server] @ git+https://github.com/VitaliyPasiuta/geo@v0.5.0"
+pip install "geomodule[server] @ git+https://github.com/VitaliyPasiuta/geo@v0.6.0"
 ```
 
 ## Три способи підключення
@@ -62,11 +62,23 @@ app.include_router(router)   # /api/geo/*
 - **Токен.** Із `GEO_TOKEN` роутер `/api/geo/*` і MCP по HTTP вимагають `Authorization: Bearer <токен>` (або HTTP Basic
   з токеном як паролем — так браузер сам надсилає його для тайлів карти). MCP через `GEO_API_URL` додає токен сам.
   `geo-mcp --http` на адресі, відмінній від `127.0.0.1`, без токена не запускається.
+- **Питання словами.** `geo_ask` у MCP і `POST /api/geo/ask` віддають питання вбудованому агентові: відповідь, id об'єктів,
+  які він лишив на сцені сеансу, і модель. Модель і ключ — сервера (без них помилка `no_model`). Споживач, що сам рахує
+  ліміти чи ключі, має закрити цей маршрут у себе.
 
 ## Інструменти
 
 `info`, `locate`, `shape`, `derive`, `combine`, `relate`, `find`, `collect`, `pick`, `remove`, `describe`, `show`,
-`load`, `aggregate`, `terrain`, `select`, `features`, `visibility`, `sightline`, `profile`, `route`, `add`, `export`.
+`load`, `aggregate`, `terrain`, `select`, `features`, `visibility`, `sightline`, `profile`, `route`, `add`, `export`;
+у MCP ще `geo_ask` (див. нижче).
+
+Можливості, які легко пропустити:
+
+- `route` — через проміжні місця (`via`) і в обхід зон (`avoid`, id полігонів).
+- `shape` sector і `derive` offset приймають дирекційний кут і магнітний азимут (`azimuth_kind`) та тисячні (`azimuth_unit`).
+- `select` — ще висота над рівнем моря (`elev_min_m`, `elev_max_m`) й експозиція схилів (`aspect`).
+- `find` без зони шукає шар по всьому району, але лише за назвою (`where` з `name`).
+- `locate` розбирає й MGRS. Посилання на відрізок лінії: `ln5@1200-3400`.
 У MCP вони мають префікс `geo_`; описи й схеми — у `geo/mcp_server.py`.
 
 ## Дані
