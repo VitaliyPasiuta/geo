@@ -11,12 +11,13 @@ import os
 import re
 import threading
 import time
+import uuid
 from collections import deque
 import numpy as np
 import shapely
 from shapely.geometry import LineString, Point, Polygon, mapping, shape as to_shape
 from shapely.ops import unary_union
-from . import crs as CRS, ops
+from . import crs as CRS, keys as K, ops
 from .layers import region as R, vector
 from .describe import describe_geom
 from .gazetteer import Gazetteer
@@ -26,12 +27,16 @@ from .tables import Tables
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = ("locate", "shape", "derive", "combine", "relate", "find", "aggregate", "describe", "show", "load",
          "info", "terrain", "select", "features", "visibility", "sightline", "profile", "route", "collect", "pick", "remove",
-         "add", "export")
+         "add", "export", "compare", "outliers", "tracks")
 LAYERS = ("roads", "water", "places")
 VECTOR_LAYERS = ("roads", "rail", "power", "water", "landuse", "places", "buildings")
 ASPECTS = {"cover": ("cover",), "relief": ("dem",), "water": ("water", "water_seasonality"), "soil": ("soil_clay",), "roads": ("roads",)}
 ROADS_STRIP_M = 100        # для лінії чи точки дороги рахуються в цій смузі
 MAX_VIEWS = 20
+TRACK_ROWS_MAX = 500_000      # tracks рахує в пам'яті під спільним замком сервера
+TIMELINE_YEARS_MAX = 150
+TRACK_VIEW_OBJECTS = 200      # об'єктів на карті треків: ті, що мають найбільше відліків
+TRACK_VIEW_VERTICES = 50_000  # вершин ліній на карті треків разом; більше — рівномірне проріджування
 AUTO_POINTS_MAX = 5000
 MAX_SAMPLE = 100
 MAX_REFS = 5000
@@ -61,6 +66,15 @@ class Ambiguous(ValueError):
     def __init__(self, payload: dict):
         super().__init__(payload["error"])
         self.payload = payload
+
+
+def _step(v, default=50.0) -> float:
+    """Крок тла в метрах: None → типовий; не число чи ≤ 0 → помилка параметрів, а не internal."""
+    if v is None:
+        return default
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not v > 0:
+        raise ValueError(f"background_step_m має бути додатним числом метрів, а не {v!r}")
+    return float(v)
 
 
 class NotFound(ValueError):
@@ -181,6 +195,19 @@ def _props_match(props: dict, where) -> bool:
     return True
 
 
+def _memo(fn):
+    """Обчислювана колонка не рахується вдруге для тих самих точок (summary перепитує ту саму вибірку)."""
+    last = {}
+
+    def g(lon, lat):
+        k = (lon.tobytes(), lat.tobytes())
+        if k not in last:
+            last.clear()
+            last[k] = fn(lon, lat)
+        return last[k]
+    return g
+
+
 class GeoService:
     def __init__(self, osm_dir: str | None = None, gaz_dir: str | None = None):
         osm_dir = osm_dir or os.environ.get("OSM_DIR", "data/osm")
@@ -190,7 +217,7 @@ class GeoService:
         self.gaz = Gazetteer(osm_dir, gaz_dir)
         for name in LAYERS:   # відносні шляхи — від кореня репозиторію, як у Gazetteer (MCP і тести мають різний cwd)
             self.store.load_geojson_layer(name, os.path.join(ROOT, osm_dir, f"{name}.geojson"))
-        self.views: dict[str, dict] = {}      # id -> {"meta": view dict, "body": bytes, "media": str}
+        self.views: dict[str, dict] = {}      # id -> {"meta": view dict, "body": bytes, "media": str, "recipe": dict | None}
         self._view_n = 0
         self._coord_n = 0
         self._bump = 0                        # зміни, яких Store не бачить (views, shown, datasets)
@@ -201,6 +228,7 @@ class GeoService:
         self._src = "mcp"                     # хто викликає зараз (call): об'єкти користувача (ui) асистент не видаляє без прохання
         self._root = self                     # сервіс із довідником і наборами даних; сеанси — його копії (session)
         self._sessions: dict[str, GeoService] = {}
+        self._sid = ""                        # id сеансу: його файли — у GEO_LOAD_DIR/.sessions/<id>
 
     # ---------------- сеанси ----------------
 
@@ -220,6 +248,7 @@ class GeoService:
                 s.store = root.store.fork()
                 s.views, s._refs, s.steps = {}, {}, deque(maxlen=200)
                 s._view_n = s._coord_n = s._bump = s._step_n = 0
+                s._sid = sid
             root._sessions[sid] = s
             while len(root._sessions) > MAX_SESSIONS:
                 root._sessions.pop(next(iter(root._sessions)))
@@ -487,7 +516,8 @@ class GeoService:
         return {**r, "a": a, "b": b, "text": text + "."}
 
     def find(self, source, within=None, near=None, radius_m=None, nearest=None, where=None, time_from=None, time_to=None,
-             limit=20, sample=0, columns=None) -> dict:
+             limit=20, sample=0, columns=None, tz="UTC") -> dict:
+        """tz — пояс (IANA), у якому читаються time_from / time_to набору даних без зсуву."""
         limit = max(1, int(limit))
         r = R.current()
         if r is not None and source in VECTOR_LAYERS and r.has(source):
@@ -495,7 +525,7 @@ class GeoService:
         if source in {l["name"] for l in self.store.layers()}:
             return self._find_layer(source, within, near, radius_m, nearest, where, limit)
         if self.tables.has(source):
-            f = dict(where=where, time_from=time_from, time_to=time_to, zone=self._zone(within, near, radius_m))
+            f = dict(where=where, time_from=time_from, time_to=time_to, zone=self._zone(within, near, radius_m), tz=tz)
             n = self.tables.count(source, **f)
             out = {"source": source, "kind": "dataset", "count": n, "within": within,
                    "filters": {"where": where, "time_from": time_from, "time_to": time_to, "near": near, "radius_m": radius_m}}
@@ -579,12 +609,119 @@ class GeoService:
         rows = vector.query(region, source, where_sql=sql, params=[val], limit=ANYWHERE_MAX + 1)
         return [{"ref": p.pop("_ref"), "geom": g, "props": p, "distance_m": None} for g, p in rows[:ANYWHERE_MAX]], len(rows) > ANYWHERE_MAX
 
-    def aggregate(self, source, by, measure=None, agg="count", within=None, where=None, time_from=None, time_to=None, limit=50) -> dict:
+    def _key_fns(self, by) -> tuple[list, dict, dict]:
+        """by з рядків (колонки, time:*) і об'єктів-ключів (geo.keys) → (мітки, {мітка: fn(lon, lat)}, {мітка: опис ключа}).
+        Опис — те, що треба для нормування й відповіді: для along довжина й ділянки, попередження."""
+        from . import keys as K
+        labels, fns, meta = [], {}, {}
+        for b in [by] if isinstance(by, (str, dict)) else list(by or []):
+            if not isinstance(b, dict):
+                labels.append(b)
+                continue
+            s = K.parse(b)
+            lab = K.label(s)
+            if lab in labels:
+                raise ValueError(f"два ключі з однаковою назвою «{lab}» — об'єднайте їх (zone приймає список зон) або лишіть один")
+            labels.append(lab)
+            if s["key"] == "along":
+                line = self._geom(s["of"])
+                _, info = K.along(line, np.empty(0), np.empty(0), s["step_m"], s["max_offset_m"])
+                fns[lab] = lambda lon, lat, line=line, s=s: K.along(line, lon, lat, s["step_m"], s["max_offset_m"])[0]
+                meta[lab] = {"key": "along", "of": s["of"], **{k: v for k, v in info.items() if k != "excluded"}}
+            elif s["key"] == "dist":
+                fns[lab] = lambda lon, lat, s=s: K.dist(self._dist_geom(s["of"], lon, lat), lon, lat, s["bins_m"])
+                meta[lab] = {"key": "dist", "of": s["of"], "bins_m": s["bins_m"]}
+            elif s["key"] == "zone":
+                named = {z: self._zone(z, None, None) for z in s["of"]}
+                fns[lab] = lambda lon, lat, named=named: K.zone(named, lon, lat)
+                meta[lab] = {"key": "zone", "of": s["of"], "area_km2": {z: round(ops.area_m2(g) / 1e6, 4) for z, g in named.items()}}
+            else:
+                region = R.require()
+                fns[lab] = lambda lon, lat, s=s: K.terrain(region, s["of"], lon, lat, s["bins"])
+                meta[lab] = {"key": "terrain", "of": s["of"], "bins": s["bins"]}
+        return labels, fns, meta
+
+    DIST_PAD_M = 5000.0   # шар для dist читається в межах точок + цей запас
+
+    def _dist_geom(self, of, lon, lat):
+        """Геометрія для ключа dist: об'єкт сцени / посилання або шар району (усі його об'єкти поблизу точок)."""
+        r = R.current()
+        if of in VECTOR_LAYERS and r is not None and r.has(of) and not self.store.has(of):
+            if not len(lon):
+                return Point(0, 0)
+            pad = self.DIST_PAD_M / 111_320.0
+            bbox = (float(np.min(lon)) - pad * 2, float(np.min(lat)) - pad, float(np.max(lon)) + pad * 2, float(np.max(lat)) + pad)
+            gs = [g for g, _ in vector.query(r, of, bbox=bbox)]
+            if not gs:
+                raise ValueError(f"у шарі {of} поблизу точок немає об'єктів (у межах {self.DIST_PAD_M:.0f} м)")
+            return unary_union(gs)
+        return self._geom(of)
+
+    MARGINAL_TOP = 20   # рядків на ключ у summary обрізаної таблиці
+
+    def aggregate(self, source, by, measure=None, agg="count", within=None, where=None, time_from=None, time_to=None, limit=50, tz="UTC",
+                  path=None, background_step_m=None) -> dict:
+        """by — колонки, time:* і об'єкти-ключі (geo.keys). path — уся таблиця груп у файл (.parquet / .csv), у відповідь лише limit;
+        обрізана таблиця отримує summary — підсумки за кожним ключем окремо. source="background" — тло: рівномірні точки зони
+        within з кроком background_step_m, тобто очікуваний розподіл за площею."""
+        from . import keys as K
+        zone = self._zone(within, None, None)
+        labels, extra, meta = self._key_fns(by)
+        extra = {k: _memo(fn) for k, fn in extra.items()} or None
+        name = source
+        if source == "background":
+            if zone is None:
+                raise ValueError("source=\"background\" потребує within — полігон зони, у якій будувати тло")
+            name = f"_bg{uuid.uuid4().hex}"   # таблиці спільні для всіх сеансів: своя назва на кожен виклик
+            self.tables.add_points(name, *K.background(zone, _step(background_step_m)))
+        elif not self.tables.has(source):
+            raise NotFound(self._unknown_source(source))
+        f = dict(measure=measure, agg=agg, where=where, time_from=time_from, time_to=time_to, zone=zone, tz=tz, extra=extra)
+        try:
+            p = None
+            if path is not None:
+                p = self._data_path(path, write=True)
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+            res = self.tables.aggregate(name, labels, limit=int(limit), path=p, **f)
+            if res["truncated"]:
+                res["summary"] = {lab: self._marginal(name, lab, meta.get(lab), f) for lab in labels}
+        finally:
+            if name != source:
+                self.tables.drop(name)
+        out = {**res, "source": source, "within": within, "keys": meta}
+        if path is not None:
+            out["path"] = str(path)
+        if source == "background":
+            out["background_step_m"] = _step(background_step_m)
+        return out
+
+    def _marginal(self, name, lab, meta, f) -> dict:
+        """Підсумок за одним ключем (решту згорнуто; відкинуті рядки ті самі, що в повній таблиці). Для along — довжина ділянки
+        і значення на км (лише для count і sum: середнє чи мінімум на км не мають сенсу)."""
+        r = self.tables.aggregate(name, [lab], limit=self.MARGINAL_TOP, **f)
+        out = {"columns": [lab, "value"], "rows": r["rows"], "total_groups": r["total_groups"]}
+        if meta and meta["key"] == "along":
+            size = {a: b - a for a, b in K.bins(meta["length_m"], meta["step_m"])}
+            per = f["agg"] in ("count", "sum")
+            out["columns"] += ["length_m", "per_km"]
+            out["rows"] = [[k, v, size.get(k), v / size[k] * 1000 if per and v is not None and size.get(k) else None] for k, v in r["rows"]]
+        return out
+
+    def compare(self, source, groups, by=None, within=None, where=None, time_from=None, time_to=None, exposure="auto",
+                reference=None, id=None, tz="UTC", show=False) -> dict:
         if not self.tables.has(source):
             raise NotFound(self._unknown_source(source))
-        res = self.tables.aggregate(source, [by] if isinstance(by, str) else list(by), measure=measure, agg=agg, where=where,
-                                    time_from=time_from, time_to=time_to, zone=self._zone(within, None, None), limit=int(limit))
-        return {**res, "source": source, "within": within}
+        from . import analysis
+        return analysis.compare(self, source, groups, by=by, within=within, where=where, time_from=time_from, time_to=time_to,
+                                exposure=exposure, reference=reference, id=id, tz=tz, show=show)
+
+    def outliers(self, source, rows, cols, within=None, where=None, time_from=None, time_to=None, tz="UTC", min_expected=5.0,
+                 alpha=0.05, top=20, trend=False, show=False) -> dict:
+        if not self.tables.has(source):
+            raise NotFound(self._unknown_source(source))
+        from . import analysis
+        return analysis.outliers(self, source, rows, cols, within=within, where=where, time_from=time_from, time_to=time_to, tz=tz,
+                                 min_expected=min_expected, alpha=alpha, top=top, trend=trend, show=show)
 
     def _card(self, name) -> dict:
         card = dict(self.tables.card(name))
@@ -621,9 +758,14 @@ class GeoService:
                          f"набори даних {', '.join(self.tables.names()) or '—'}; або 'scene'")
 
     def show(self, targets, mode="auto", within=None, where=None, time_from=None, time_to=None, cell_m=None, measure=None, agg="count",
-             columns=None, title=None) -> dict:
+             columns=None, title=None, along=None, tz="UTC") -> dict:
+        """tz — пояс (IANA), у якому читаються time_from / time_to без зсуву; дані зберігаються в UTC."""
         if mode not in ("auto", "points", "grid", "density"):
             raise ValueError(f"невідомий mode={mode!r}; доступні: auto, points, grid, density")
+        if tz not in (None, "", "UTC"):
+            self.tables._check_tz(tz)   # why: без вікна часу пояс ніде не читається, а в meta відображення потрапляє
+        if along is not None and mode not in ("auto", "grid"):
+            raise ValueError("along малює ділянки траси в режимі grid; mode — auto або grid")
         targets = [targets] if isinstance(targets, str) else list(targets or [])
         unknown = [t for t in targets if not (self.store.has(t) or self.tables.has(t))]
         if unknown or not targets:
@@ -635,64 +777,178 @@ class GeoService:
                 self.store.get(t).shown = True
                 shown.append(t)
             else:
-                views.append(self._make_view(t, mode, self._zone(within, None, None), where, time_from, time_to, cell_m, measure, agg, columns, title))
+                views.append(self._make_view(t, mode, self._zone(within, None, None), where, time_from, time_to, cell_m, measure, agg, columns, title,
+                                             along, tz or "UTC"))
         self._bump += 1
         out = {"shown": shown, "views": views}
         if os.environ.get("GEO_MAP_URL"):
             out["url"] = os.environ["GEO_MAP_URL"]
         return out
 
-    def _make_view(self, name, mode, zone, where, time_from, time_to, cell_m, measure, agg, columns, title) -> dict:
-        f = dict(where=where, time_from=time_from, time_to=time_to, zone=zone)
-        n = self.tables.count(name, **f)
+    def _make_view(self, name, mode, zone, where, time_from, time_to, cell_m, measure, agg, columns, title, along=None, tz="UTC") -> dict:
+        f = dict(where=where, time_from=time_from, time_to=time_to, zone=zone, tz=tz)
+        n = self.tables.aggregate(name, [], **f)["count"]   # why: Tables.count не читає межі часу в поясі tz
         if n == 0:
             raise ValueError(f"у наборі {name} за цими фільтрами немає рядків — показувати нічого")
-        if mode == "auto":
+        if along is not None:
+            mode = "grid"
+        elif mode == "auto":
             mode = "points" if n <= AUTO_POINTS_MAX else "density"
-        vmax = cell = None
-        if mode == "density":
-            d = self.tables.density_png(name, **f)
-            body, media, bounds, vmax = d["png"], "image/png", d["bounds"], d.get("max")
-        elif mode == "grid":
-            g = self.tables.grid(name, cell_m=cell_m, measure=measure, agg=agg, **f)
+        if mode == "points" and "t" in (columns or []) and self.tables.card(name)["time_column"] not in (None, "t"):
+            raise ValueError("колонку «t» показати в підказці точки не можна: цю назву у властивостях точки займає час рядка "
+                             "(секунди епохи) — приберіть її з columns")
+        rc = {"mode": mode, "cell_m": cell_m, "lat0": None, "measure": measure, "agg": agg, "columns": columns, "along": along,
+              "plan": None if along is None else self._along_plan(along), "title": title}
+        # why: кадри density за інші вікна часу лягають у рамку відображення — вона охоплює всі рядки фільтра, а не лише власне вікно
+        bounds = self.tables.frame(name, where=where, zone=zone) if mode == "density" and (time_from or time_to) else None
+        body, media, d = self._view_body(name, rc, f, bounds=bounds)
+        if d["bounds"] is None or not np.all(np.isfinite(np.asarray(d["bounds"], float))):
+            raise ValueError(f"у відібраних рядках набору {name} немає координат — показувати нічого")
+        meta = {"dataset": name, "mode": mode, "n": n, "bounds": d["bounds"], "title": title or f"{name}: {mode}", "max": d["max"],
+                "cell_m": d["cell_m"], **({"complete": d["complete"]} if mode == "points" else {})}
+        # why: кадр за інше вікно часу (render_view) має лягти на ті самі клітинки — у рецепті підсумкові cell_m і lat0
+        return self._add_view(meta, body, media, {"name": name, "where": where, "zone": zone, "time_from": time_from, "time_to": time_to,
+                                                  "tz": tz, **rc, "cell_m": d["cell_m"], "lat0": d["lat0"]})
+
+    def _view_body(self, name, rc, f, bounds=None, vmax=None) -> tuple[bytes, str, dict]:
+        """Тіло відображення набору за рецептом rc (mode, cell_m, lat0, measure, agg, columns, along, plan) і фільтром f →
+        (тіло, тип, {n, bounds, max, cell_m, lat0, complete}); n — рядків намальовано: з координатами, для along — на трасі.
+        GeoJSON несе n і max ще й верхніми полями, grid — також cell_m (розмір клітинки саме цього тіла). bounds і vmax — рамка
+        й верх шкали density вже показаного відображення: кадр за інше вікно часу лягає на його місце."""
+        d = {"max": None, "cell_m": None, "lat0": None}
+        if rc["mode"] == "density":
+            p = self.tables.density_png(name, bounds=bounds, vmax=vmax, **f)
+            return p["png"], "image/png", {**d, "n": p["n"], "bounds": p["bounds"], "max": p["max"]}
+        if rc["along"] is not None:
+            feats = self._along_cells(name, rc["plan"], rc["measure"], rc["agg"], f)
+            d.update(n=sum(x["properties"]["count"] for x in feats), cell_m=rc["plan"]["step_m"], bounds=rc["plan"]["bounds"],
+                     max=max((x["properties"]["value"] for x in feats if x["properties"]["value"] is not None), default=0.0))
+        elif rc["mode"] == "grid":
+            g = self.tables.grid(name, cell_m=rc["cell_m"], lat0=rc["lat0"], measure=rc["measure"], agg=rc["agg"], **f)
             cells = g["cells"]
             feats = [{"type": "Feature", "properties": {"value": c["value"], "count": c["count"]},
                       "geometry": {"type": "Polygon", "coordinates": [[[c["bounds"][0], c["bounds"][1]], [c["bounds"][2], c["bounds"][1]],
                                                                         [c["bounds"][2], c["bounds"][3]], [c["bounds"][0], c["bounds"][3]],
                                                                         [c["bounds"][0], c["bounds"][1]]]]}} for c in cells]
-            bounds = [min(c["bounds"][0] for c in cells), min(c["bounds"][1] for c in cells),
-                      max(c["bounds"][2] for c in cells), max(c["bounds"][3] for c in cells)] if cells else None
-            vmax, cell = g.get("max"), g.get("cell_m")
-            body, media = json.dumps(clean({"type": "FeatureCollection", "features": feats}), ensure_ascii=False).encode(), "application/geo+json"
+            d.update(n=g["n"], max=g["max"], cell_m=g["cell_m"], lat0=g["lat0"],
+                     bounds=[min(c["bounds"][0] for c in cells), min(c["bounds"][1] for c in cells),
+                             max(c["bounds"][2] for c in cells), max(c["bounds"][3] for c in cells)] if cells else None)
         else:
-            p = self.tables.points(name, limit=AUTO_POINTS_MAX, columns=columns, **f)
-            lon, lat, rows = np.asarray(p["lon"], float), np.asarray(p["lat"], float), p.get("rows") or []
-            feats = [{"type": "Feature", "properties": rows[i] if i < len(rows) else {},
+            p = self.tables.points(name, limit=AUTO_POINTS_MAX, columns=rc["columns"], **f)
+            lon, lat, rows, ts = np.asarray(p["lon"], float), np.asarray(p["lat"], float), p["rows"], p["t"]
+            feats = [{"type": "Feature", "properties": rows[i] if ts is None else {**rows[i], "t": ts[i]},
                       "geometry": {"type": "Point", "coordinates": [lon[i], lat[i]]}} for i in range(len(lon))]
-            bounds = [lon.min(), lat.min(), lon.max(), lat.max()] if len(lon) else None
-            body, media = json.dumps(clean({"type": "FeatureCollection", "features": feats}), ensure_ascii=False).encode(), "application/geo+json"
-        if bounds is None or not np.all(np.isfinite(np.asarray(bounds, float))):
-            raise ValueError(f"у відібраних рядках набору {name} немає координат — показувати нічого")
+            d.update(n=p["n_total"], complete=len(lon) == p["n_total"],
+                     bounds=[lon.min(), lat.min(), lon.max(), lat.max()] if len(lon) else None)
+        fc = {"type": "FeatureCollection", "features": feats, "n": d["n"], "max": d["max"],
+              **({"cell_m": d["cell_m"]} if rc["mode"] == "grid" else {})}
+        return json.dumps(clean(fc), ensure_ascii=False).encode(), "application/geo+json", d
+
+    def render_view(self, id, t0=None, t1=None, vmax=None) -> tuple[bytes, str, dict]:
+        """Тіло відображення за вікно часу [t0, t1) (секунди епохи UTC; None — межі немає), що стає на місце його власного
+        вікна: той самий фільтр і режим, ті самі клітинки grid і рамка density; vmax закріплює верх шкали density.
+        Нічого не зберігає й не пише в журнал. Без вікна, для режимів без перерахунку (tracks, stops, change…), наборів
+        без часу і набору, який після показу завантажили заново (під назвою вже інші дані), — збережене тіло.
+        → (тіло, тип, заголовки відповіді)."""
+        nums = [x for x in (t0, t1, vmax) if x is not None]
+        if (not all(isinstance(x, (int, float)) and math.isfinite(x) for x in nums) or (vmax is not None and vmax <= 0)
+                or (None not in (t0, t1) and t1 < t0)):
+            raise ValueError("t0, t1 — секунди епохи UTC (t0 ≤ t1), vmax — додатне число")
+        with self._lock:
+            v = self.views[id]
+            meta, rc = v["meta"], v["recipe"]
+            if ((t0 is None and t1 is None) or meta.get("mode") not in ("points", "grid", "density") or not meta.get("time")
+                    or self._stale(rc)):
+                return v["body"], v["media"], {}
+            f = dict(where=list(rc["where"] or []) + self.tables.span(rc["name"], t0, t1), time_from=None, time_to=None,
+                     zone=rc["zone"], tz=None)
+            body, media, d = self._view_body(rc["name"], rc, f, bounds=meta["bounds"], vmax=vmax)
+            return body, media, {"X-Geo-N": str(d["n"]), "X-Geo-Max": str(d["max"])} if media == "image/png" else {}
+
+    def _add_view(self, meta: dict, body: bytes, media: str, recipe: dict | None = None) -> dict:
+        """Реєструє відображення на сцені: id, адреса, тіло. recipe — фільтр, з якого воно зроблене:
+        {"name", "where", "zone", "time_from", "time_to", "tz"} (+ свої поля режиму). З нього meta дістає where і time —
+        {"column", "tz", "from", "to"}: стовпець часу набору й власне вікно відображення [from, to) у секундах епохи UTC
+        (None — межі немає); time = None — набір без часу. У рецепт іде gen — номер завантаження набору (див. _stale)."""
+        if recipe is not None:
+            name, tz = recipe["name"], recipe.get("tz") or "UTC"
+            card = self.tables.card(name) if self.tables.has(name) else {}
+            col = card.get("time_column")
+            if col and any(c["name"] == col and c["type"] == "DATE" for c in card["columns"]):
+                tz = "UTC"   # дата не має години: пояс її меж не зсуває (Tables.window_s)
+            win = self.tables.window_s(name, recipe.get("time_from"), recipe.get("time_to"), tz) if col else None
+            meta = {**meta, "time": {"column": col, "tz": tz, "from": win[0], "to": win[1]} if col else None,
+                    "where": recipe.get("where") or None}
+            recipe = {**recipe, "gen": self.tables.gen(name)}
         self._view_n += 1
         vid = f"v{self._view_n}"
-        meta = {"id": vid, "dataset": name, "mode": mode, "n": n, "bounds": bounds, "title": title or f"{name}: {mode}",
-                "url": f"/api/geo/view/{vid}.{'png' if mode == 'density' else 'geojson'}", "max": vmax, "cell_m": cell}
-        self.views[vid] = {"meta": meta, "body": body, "media": media}
+        meta = {"id": vid, **meta, "url": f"/api/geo/view/{vid}.{'png' if media == 'image/png' else 'geojson'}"}
+        self.views[vid] = {"meta": meta, "body": body, "media": media, "recipe": recipe}
         while len(self.views) > MAX_VIEWS:
             self.views.pop(next(iter(self.views)))
+        self._bump += 1
         return meta
 
-    @staticmethod
-    def _data_path(path, write: bool = False) -> str:
-        """Шлях файлу в теці даних GEO_LOAD_DIR (відносний — від неї). Без змінної читати можна з домашньої теки, а писати — ніде."""
+    def _stale(self, recipe) -> bool:
+        """Чи набір рецепта вже не той, з якого зроблено відображення: завантажений заново під тією самою назвою або вже не завантажений.
+        Набори спільні для всіх сеансів, тож замінити їх може й інший сеанс."""
+        return bool(recipe) and "gen" in recipe and recipe["gen"] != self.tables.gen(recipe["name"])
+
+    def _along_plan(self, along) -> dict:
+        """Траса відображення along, розв'язана один раз: лінія, мітка ключа, ділянки (keys.along_bins) з полігонами GeoJSON.
+        Лежить у рецепті: кадр за інше вікно часу не будує полігони знову й не шукає лінію на сцені — її вже могли прибрати."""
+        from . import keys as K
+        if not isinstance(along, dict) or along.get("key", "along") != "along":
+            raise ValueError('along — об\'єкт-ключ {"key": "along", "of": <id лінії>, "step_m": 500, "max_offset_m": 200}')
+        s = K.parse({**along, "key": "along"})
+        line = self._geom(s["of"])
+        length = K.along(line, np.empty(0), np.empty(0), s["step_m"], s["max_offset_m"])[1]["length_m"]
+        polys = K.along_bins(line, s["step_m"], s["max_offset_m"])
+        return {"line": line, "label": K.label(s), "step_m": s["step_m"], "max_offset_m": s["max_offset_m"],
+                "bounds": shapely.total_bounds([p for _, p in polys]).tolist(),
+                "cells": [(start, a, b, mapping(p)) for (a, b), (start, p) in zip(K.bins(length, s["step_m"]), polys)]}
+
+    def _along_cells(self, name, plan, measure, agg, f) -> list:
+        """Ділянки траси plan (_along_plan) як полігони GeoJSON: value — рядків на км ділянки (agg count) або agg за measure;
+        count — рядків на ділянці. Ділянки без рядків теж ідуть на карту."""
+        from . import keys as K
+        lab = plan["label"]
+        fn = _memo(lambda lon, lat: K.along(plan["line"], lon, lat, plan["step_m"], plan["max_offset_m"])[0])
+        q = dict(extra={lab: fn}, limit=len(plan["cells"]), **f)
+        cnt = dict(self.tables.aggregate(name, [lab], **q)["rows"])
+        val = cnt if agg == "count" else dict(self.tables.aggregate(name, [lab], measure=measure, agg=agg, **q)["rows"])
+        feats = []
+        for start, a, b, geom in plan["cells"]:
+            c = cnt.get(start, 0)
+            v = c / (b - a) * 1000 if agg == "count" else val.get(start)
+            feats.append({"type": "Feature", "properties": {"value": v, "count": c, "from_m": a, "to_m": b}, "geometry": geom})
+        return feats
+
+    def _data_path(self, path, write: bool = False) -> str:
+        """Шлях файлу в теці даних GEO_LOAD_DIR (відносний — від неї). Без змінної читати можна з домашньої теки, а писати — ніде.
+        Сеанс пише у свою підтеку .sessions/<id>, читає спершу з неї, потім зі спільної теки; чужі підтеки сеансів недоступні."""
         base = os.environ.get("GEO_LOAD_DIR")
         if write and not base:
             raise ValueError("запис файлів вимкнено: на сервері не задано GEO_LOAD_DIR — теку даних")
         root = os.path.realpath(os.path.expanduser(base or "~"))
-        p = os.path.realpath(os.path.join(root, os.path.expanduser(str(path))) if base else os.path.expanduser(str(path)))
-        if not p.startswith(root + os.sep):
-            raise ValueError(f"файл має лежати в теці даних сервера ({base})" if base else "файл має лежати в домашній теці користувача")
-        return p
+        if not base:
+            p = os.path.realpath(os.path.expanduser(str(path)))
+            if not p.startswith(root + os.sep):
+                raise ValueError("файл має лежати в домашній теці користувача")
+            return p
+        sessions = os.path.join(root, ".sessions")
+        own = os.path.realpath(os.path.join(sessions, self._sid)) if self._sid else None
+        if own and os.path.dirname(own) != sessions:   # sid «.» чи «..» вивів би з теки сеансів
+            raise ValueError(f"сеанс «{self._sid}» не може працювати з файлами: потрібна інша назва сеансу")
+        dirs = [own or root] if write else [d for d in (own, root) if d]
+        for i, d in enumerate(dirs):
+            p = os.path.realpath(os.path.join(d, os.path.expanduser(str(path))))
+            if not p.startswith(root + os.sep):
+                raise ValueError(f"файл має лежати в теці даних сервера ({base})")
+            if (p.startswith(sessions + os.sep) or (write and own)) and not (own and p.startswith(own + os.sep)):
+                raise ValueError("файл чужого сеансу: читати можна лише файли свого сеансу та спільної теки даних, писати — лише у свою")
+            if write or i == len(dirs) - 1 or os.path.exists(p):
+                return p
 
     def load(self, path, name=None) -> dict:
         p = self._data_path(path)
@@ -701,6 +957,122 @@ class GeoService:
         card = self.tables.load(p, name=name)
         self._bump += 1
         return self._card(card["name"])
+
+    def tracks(self, source, op="summary", id=None, within=None, where=None, time_from=None, time_to=None, max_gap_s=None,
+               radius_m=50.0, min_duration_s=300, limit=50, show=False, tz="UTC") -> dict:
+        """Треки об'єктів набору даних: summary — чи це треки і який проміжок між відліками; visits — вхід і вихід
+        із зони within; stops — зупинки; speeds — швидкості; paths — проходи (суцільний рух без пропусків).
+        id — колонка ідентифікатора об'єкта (явно, без здогадок). show — покласти paths / stops / visits на карту:
+        відображення (mode tracks | stops | visits) іде у відповідь як view; коли малювати нічого — view = None.
+        tz — пояс (IANA), у якому читаються time_from / time_to без зсуву; час у відповіді — завжди UTC."""
+        from . import tracks as trk
+        if op not in ("summary", "visits", "stops", "speeds", "paths"):
+            raise ValueError(f"невідома операція op={op!r}; доступні: summary, visits, stops, speeds, paths")
+        if show and op in ("summary", "speeds"):
+            raise ValueError(f"show=true не працює з op={op!r}: на карту кладуться paths (лінії руху), stops (зупинки) і visits (входи й виходи)")
+        if tz not in (None, "", "UTC"):
+            self.tables._check_tz(tz)   # why: без вікна часу пояс ніде не читається, а в meta відображення потрапляє
+        if max_gap_s is not None:
+            try:
+                max_gap_s = float(max_gap_s)
+            except (TypeError, ValueError):
+                raise ValueError(f"max_gap_s — число секунд, а не {max_gap_s!r}") from None
+        if not self.tables.has(source):
+            raise NotFound(self._unknown_source(source))
+        card = self.tables.card(source)
+        tcol = card.get("time_column")
+        if not tcol:
+            raise ValueError(f"у наборі {source} немає колонки часу — треків із нього не побудувати")
+        if not id:
+            cands = card.get("object_id_candidates") or []
+            hint = "; ".join(f"{c['column']} ({c['reason']})" for c in cands) or "схожих колонок не знайдено"
+            raise ValueError(f"потрібен id — колонка ідентифікатора об'єкта в наборі {source}. Кандидати: {hint}. "
+                             "Спитайте користувача або оберіть колонку явно")
+        zone = self._zone(within, None, None)
+        if op == "visits" and zone is None:
+            raise ValueError("для op='visits' потрібна зона within — id полігона")
+        # visits: fixes just outside the zone are needed to interpolate crossings (even a pass-through with no fix
+        # inside), so rows are not filtered by zone at all; values() refuses over max_rows and asks to narrow time/where
+        v = self.tables.values(source, [id, tcol], where=where, time_from=time_from, time_to=time_to,
+                               zone=None if op == "visits" else zone, max_rows=TRACK_ROWS_MAX, tz=tz)
+        ids, t, lon, lat = v[id], v[tcol], v["lon"], v["lat"]
+        basis = {"id": id, "time": tcol, "rows": v["n"], "notes": []}
+        dropped = [f"пропущено рядків із порожнім {id}, часом чи координатами: {v['dropped']}"] if v["dropped"] else []
+        out = {"source": source, "op": op, "within": within}
+        if op == "summary":
+            r = trk.summary(ids, t)
+            basis["notes"] = r.pop("notes")
+            if r["rows_per_object_median"] is not None and r["rows_per_object_median"] < 2:
+                basis["notes"].append(f"медіана відліків на об'єкт {r['rows_per_object_median']:g} < 2: "
+                                      f"схоже, {id} не ідентифікує рухомі об'єкти, і це не треки")
+            basis["notes"] += dropped
+            return {**out, **r, "basis": basis}
+        limit = max(1, int(limit))
+        if max_gap_s is None:   # without a gap limit a night between two trips reads as a two-day stop
+            mi = trk.summary(ids, t)["median_interval_s"]
+            max_gap_s = max(600.0, 10 * mi) if mi else None
+            if max_gap_s:
+                basis["notes"].append(f"max_gap_s не задано — взято {max_gap_s:g} с (10 медіанних проміжків, щонайменше 10 хв)")
+        basis["max_gap_s"] = max_gap_s
+        if op == "visits":
+            r = trk.visits(ids, t, lon, lat, zone, max_gap_s=max_gap_s)
+            key, items = "visits", sorted(r["visits"], key=lambda x: x["enter"])
+            basis["notes"] += r["notes"]
+        elif op == "stops":
+            key, items = "stops", sorted(trk.stops(ids, t, lon, lat, radius_m=float(radius_m), min_duration_s=float(min_duration_s), max_gap_s=max_gap_s),
+                                         key=lambda x: -x["duration_s"])
+        else:
+            r = (trk.paths if op == "paths" else trk.speeds)(ids, t, lon, lat, max_gap_s=max_gap_s)
+            key, items = op, sorted(r["objects"], key=lambda x: -x["distance_m"])
+            basis["notes"] += r["notes"]
+        basis["notes"] = list(basis["notes"]) + dropped
+        out = {**out, key: items[:limit], "total": len(items), "truncated": len(items) > limit,
+               "objects": len({x["id"] for x in items}), "basis": basis}
+        if not show:
+            return out
+
+        def sec(iso):   # час у відповідях tracks — UTC без поясу
+            return int(np.datetime64(iso, "s").astype(np.int64))
+
+        def point(lon, lat, **props):
+            return {"type": "Feature", "properties": props, "geometry": {"type": "Point", "coordinates": [lon, lat]}}
+
+        top = {}
+        if op == "paths":
+            th = trk.thin(r["runs"], TRACK_VIEW_OBJECTS, TRACK_VIEW_VERTICES)
+            feats = []
+            for x in th["runs"]:
+                ts = np.round(x["t"]).astype(np.int64)
+                feats.append({"type": "Feature", "properties": {"id": str(x["id"]), "t": ts, "t0": ts[0], "t1": ts[-1], "n": x["n"]},
+                              "geometry": {"type": "LineString", "coordinates": np.column_stack([x["lon"], x["lat"]])}})
+            top = {"objects": th["objects"], "objects_total": th["objects_total"], "decimated": th["stride"]}
+            meta = {"mode": "tracks", "n": sum(len(x["t"]) for x in th["runs"]), **top}
+            if th["skipped"]:
+                basis["notes"].append(f"проходів забагато для карти: показано {len(feats)} найдовших, ще {th['skipped']} коротших — ні; "
+                                      "звузьте час або збільште max_gap_s")
+            label, empty = "треки", "немає жодного проходу з двох відліків поспіль"
+        elif op == "stops":
+            shown = items[:AUTO_POINTS_MAX]   # уже за спаданням тривалості
+            feats = [point(s["lon"], s["lat"], id=str(s["id"]), t=sec(s["start"]), t1=sec(s["end"]), duration_s=s["duration_s"], n=s["n"])
+                     for s in shown]
+            meta = {"mode": "stops", "n": len(shown), "total": len(items), "max": shown[0]["duration_s"] if shown else None}
+            label, empty = "зупинки", "зупинок не знайдено"
+        else:
+            shown = sorted(items, key=lambda x: -x["dwell_s"])[:AUTO_POINTS_MAX]
+            feats = [point(v[k + "_lon"], v[k + "_lat"], id=str(v["id"]), t=sec(v[k]), kind=k, dwell_s=v["dwell_s"], open=v[o],
+                           uncertain=v["uncertain"])
+                     for v in shown for k, o in (("enter", "open_start"), ("exit", "open_end"))]
+            meta = {"mode": "visits", "n": len(shown), "total": len(items), "within": within}
+            label, empty = "візити", "входів у зону не знайдено"
+        if not feats:
+            basis["notes"].append(f"на карту нічого не покладено: {empty}")
+            return {**out, "view": None}
+        xy = np.vstack([np.reshape(f["geometry"]["coordinates"], (-1, 2)) for f in feats])
+        body = json.dumps(clean({"type": "FeatureCollection", "features": feats, **top}), ensure_ascii=False).encode()
+        view = self._add_view({"dataset": source, **meta, "id_column": id, "bounds": [*xy.min(0), *xy.max(0)], "title": f"{source}: {label}"},
+                              body, "application/geo+json",
+                              {"name": source, "where": where, "zone": zone, "time_from": time_from, "time_to": time_to, "tz": tz})
+        return {**out, "view": view}
 
     # ---------------- шари місцевості району (geo/layers) ----------------
 
@@ -1137,9 +1509,28 @@ class GeoService:
             added.append({k: o.get(k) for k in ("id", "name", "type", "area_km2", "length_km", "parts", "warnings") if o.get(k)})
         return {"added": added, "count": len(added)}
 
-    def export(self, targets, path=None, simplify_m=None) -> dict:
+    def export(self, targets=None, path=None, simplify_m=None, source=None, within=None, where=None, time_from=None, time_to=None,
+               by=None, columns=None, tz="UTC") -> dict:
         """Віддати об'єкти за посиланнями як GeoJSON FeatureCollection: у відповідь (до MAX_EXPORT_VERTICES вершин) або у файл
-        .geojson у теці даних (path). simplify_m — спрощення в метрах."""
+        .geojson у теці даних (path). simplify_m — спрощення в метрах.
+        Або рядки набору даних source (фільтри як у find, by — об'єкти-ключі як у aggregate, що стають колонками; columns — які
+        колонки набору, типово всі з lon, lat) — повністю у файл path (.parquet або .csv); time_from / time_to читаються в поясі tz,
+        час у файлі лишається в UTC."""
+        if (targets is None) == (source is None):
+            raise ValueError("export: передайте рівно одне — targets (об'єкти) або source (набір даних)")
+        if source is not None:
+            if not self.tables.has(source):
+                raise NotFound(self._unknown_source(source))
+            if path is None:
+                raise ValueError("export із source: потрібен path — файл .parquet або .csv у теці даних")
+            labels, extra, _ = self._key_fns(by)
+            if len(extra) != len(labels):
+                raise ValueError("by в export — лише об'єкти-ключі (along, dist, zone, terrain); колонки набору — у columns")
+            p = self._data_path(path, write=True)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            res = self.tables.write(source, p, columns=list(columns) + labels if columns else None, where=where, time_from=time_from,
+                                    time_to=time_to, zone=self._zone(within, None, None), extra=extra or None, tz=tz)
+            return {"path": str(path), **res}
         targets = [targets] if isinstance(targets, str) else list(targets or [])
         if not targets:
             raise ValueError("export: потрібен targets — id об'єктів чи інші посилання")
@@ -1207,3 +1598,66 @@ class GeoService:
     def view(self, id) -> dict:
         with self._lock:
             return self.views[id]
+
+    def timeline(self, views=None, sources=None, tz="UTC", bins=240) -> dict:
+        """Шкала часу сцени: кількість рядків по спільних кошиках часу (Tables.timeline) — ряд на кожен окремий фільтр
+        (набір, where, зона); відображення з однаковим фільтром ділять один ряд, sources — набори цілком. Без views і sources —
+        усі відображення сцени, а коли жодне не має часу — усі набори даних. Власне вікно часу відображення кількостей не звужує:
+        воно лише у window — піввідкрите [від, до). Шкала охоплює період наборів без поодиноких далеких дат (Tables.time_fence);
+        outside ряду — скільки його рядків лишилось поза нею. Те, що часу не має, чий набір завантажено заново чи чий фільтр
+        не вдалося порахувати, — у skipped із причиною. Не інструмент: у журнал кроків не пишеться."""
+        try:
+            bins = min(max(int(bins), 10), 2000)
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError(f"bins — ціле число кошиків шкали часу (від 10 до 2000), а не {bins!r}") from None
+        with self._lock:
+            views, sources = ([x] if isinstance(x, str) else list(dict.fromkeys(x or [])) for x in (views, sources))
+            if unknown := [v for v in views if v not in self.views]:
+                raise NotFound(f"відображень {unknown} немає на сцені; є: {', '.join(self.views) or '—'}")
+            if unknown := [s for s in sources if not self.tables.has(s)]:
+                raise NotFound(self._unknown_source(unknown[0]))
+            series, skipped = {}, []
+
+            def collect(asks):
+                for kind, ref, r in asks:
+                    name = (r or {}).get("name")
+                    card = self.tables.card(name) if r and self.tables.has(name) else None
+                    fence = self.tables.time_fence(name) if card and card["time_column"] else None
+                    why = ("фільтр цього відображення не збережено" if not r else
+                           f"набір даних «{name}» більше не завантажено" if not card else
+                           f"набір даних «{name}» завантажено заново після показу — покажіть його ще раз" if self._stale(r) else
+                           f"у наборі «{name}» немає часового стовпця" if not card["time_column"] else
+                           f"у наборі «{name}» немає жодного значення часу" if not fence else
+                           # why: поодинокі далекі дати (1970, 9999) відтинає time_fence; тут — набір, де розкидана сама маса рядків
+                           f"дати набору «{name}» розкидані більш ніж на {TIMELINE_YEARS_MAX} років — схоже на помилкові значення"
+                           if fence[1] - fence[0] > TIMELINE_YEARS_MAX * 31_557_600 else None)
+                    where, zone = (r or {}).get("where") or None, (r or {}).get("zone")
+                    key = (name, json.dumps(where, sort_keys=True, default=str), None if zone is None else zone.wkb)
+                    if not why and key not in series:   # назва й вікно ряду — від першого відображення в ньому
+                        try:
+                            series[key] = {"source": name, "views": [], "asks": [], "column": card["time_column"],
+                                           "title": kind == "view" and self.views[ref]["meta"].get("title") or name,
+                                           "filter": (name, where, zone), "filtered": bool(where) or zone is not None,
+                                           "window": self.tables.window_s(name, r.get("time_from"), r.get("time_to"), r.get("tz"))}
+                        except ValueError as e:
+                            why = str(e)
+                    if why:
+                        skipped.append({kind: ref, "reason": why})
+                        continue
+                    series[key]["asks"].append((kind, ref))
+                    if kind == "view":
+                        series[key]["views"].append(ref)
+
+            collect([("view", v, self.views[v]["recipe"]) for v in views or ([] if sources else self.views)]
+                    + [("source", s, {"name": s}) for s in sources])
+            if not (views or sources or series):
+                collect([("source", s, {"name": s}) for s in self.tables.names()])
+            grid = self.tables.timeline([s.pop("filter") for s in series.values()], tz or "UTC", bins)
+            rows = []
+            for s, g in zip(series.values(), grid.pop("series")):
+                asks = s.pop("asks")
+                if "error" in g:   # один зіпсований фільтр не лишає без шкали решту сцени
+                    skipped += [{kind: ref, "reason": g["error"]} for kind, ref in asks]
+                else:
+                    rows.append({**s, **g, "total": sum(g["count"])})
+            return {"tz": tz or "UTC", **grid, "series": rows, "skipped": skipped}

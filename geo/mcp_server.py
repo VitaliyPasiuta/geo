@@ -182,7 +182,7 @@ def register(mcp: MCPServer) -> None:
     @mcp.tool()
     def geo_find(source: str, within: Optional[str] = None, near: Optional[Ref] = None, radius_m: Optional[float] = None,
                  nearest: Optional[int] = None, where: Optional[list[dict]] = None, time_from: Optional[str] = None,
-                 time_to: Optional[str] = None, limit: int = 20) -> dict:
+                 time_to: Optional[str] = None, limit: int = 20, tz: str = "UTC") -> dict:
         """Що є в зоні або поруч. source — шар карти (roads, water, places; у районі ще rail, power, landuse, buildings — див. geo_info)
         або назва завантаженого набору даних. within — id об'єкта-зони; near — місце (id, назва, ref або [lon, lat]) разом із radius_m
         (метри) або nearest (k найближчих); без within і near шар шукається по всьому району, але лише за назвою
@@ -192,45 +192,108 @@ def register(mcp: MCPServer) -> None:
         where — список умов [{"column": "...", "op": "eq|ne|in|gt|ge|lt|le|between|contains", "value": ...}]; для шарів — будь-який
         атрибут (name, class, bridge, surface... див. geo_info), op eq|ne|in|contains; class приймає й українські слова
         (забудова, ліс, поле, річка, струмок, ЛЕП, міст, брід). Мости: [{"column": "bridge", "op": "eq", "value": "yes"}];
-        забудова: [{"column": "class", "op": "eq", "value": "забудова"}]. time_from / time_to — ISO-дати для наборів із часом.
+        забудова: [{"column": "class", "op": "eq", "value": "забудова"}]. time_from / time_to — межі часу ISO для наборів із часом,
+        обидві включно (лише дата в time_to — уся ця доба); час без зсуву читається в поясі tz (назва IANA, напр. Europe/Kyiv;
+        типово UTC, у ньому ж зберігається час), зі зсувом (Z, +02:00) — за зсувом. Так само ці три параметри працюють у всіх geo_*.
         Неоднозначна назва місця повертає error зі списком candidates — запитай користувача."""
         return call("find", source=source, within=within, near=near, radius_m=radius_m, nearest=nearest, where=where,
-                    time_from=time_from, time_to=time_to, limit=limit)
+                    time_from=time_from, time_to=time_to, limit=limit, tz=tz)
 
     @mcp.tool()
-    def geo_aggregate(source: str, by: list[str], measure: Optional[str] = None, agg: Literal["count", "sum", "avg", "min", "max"] = "count",
+    def geo_aggregate(source: str, by: list[Union[str, dict]], measure: Optional[str] = None,
+                      agg: Literal["count", "sum", "avg", "min", "max"] = "count",
                       within: Optional[str] = None, where: Optional[list[dict]] = None, time_from: Optional[str] = None,
-                      time_to: Optional[str] = None, limit: int = 50) -> dict:
-        """Згрупувати набір даних і порахувати: by — колонки та/або часові кошики "time:hour|day|week|month";
+                      time_to: Optional[str] = None, limit: int = 50, tz: str = "UTC", path: Optional[str] = None,
+                      background_step_m: Optional[float] = None) -> dict:
+        """Згрупувати набір даних і порахувати: by — колонки та/або часові кошики "time:hour|day|week|month",
+        циклічні "time:dow" (день тижня, 1 = понеділок) і "time:hourofday" (година 0…23); кошики рахуються в поясі tz
+        (назва IANA, напр. Europe/Kyiv; типово UTC, у ньому ж зберігається час);
+        і/або просторові ключі-об'єкти: {"key": "along", "of": "ln5", "step_m": 500, "max_offset_m": 200} — ділянка траси
+        (лише точки в коридорі max_offset_m); {"key": "dist", "of": "<id, ref або шар roads|water…>", "bins_m": [50, 200, 1000]} —
+        відстань; {"key": "zone", "of": ["pg1", "pg2"]} — у яку із зон потрапив рядок; {"key": "terrain", "of": "slope|elev|aspect|cover",
+        "bins": [5, 15]} — місцевість у точці. Приклад: by=[{"key": "along", "of": "ln5", "step_m": 500, "max_offset_m": 200}, "time:day"].
         agg — count або sum/avg/min/max за колонкою measure. within — id об'єкта-зони (рахувати лише точки всередині).
-        where — список умов [{"column": "...", "op": "eq|ne|in|gt|ge|lt|le|between|contains", "value": ...}]; time_from / time_to — ISO-дати.
-        Повертає таблицю груп (columns, rows) і загальну кількість відібраних рядків. Назви колонок і їхні ролі дивись у geo_describe(<набір>)."""
+        where — список умов [{"column": "...", "op": "eq|ne|in|gt|ge|lt|le|between|contains", "value": ...}]; time_from / time_to — як у
+        geo_find (включно, у поясі tz). Мітки кошиків time:* — місцевий час поясу tz; min / max за часовою колонкою — UTC.
+        source="background" — тло замість набору: рівномірні точки зони within з кроком background_step_m (типово 50 м) з тими самими
+        ключами — очікуваний розподіл за площею (частка подій у класі проти частки площі класу).
+        Повертає таблицю груп (columns, rows), загальну кількість відібраних рядків, keys (довжина траси, ділянки, площі зон).
+        Якщо груп більше за limit — summary: підсумки за кожним ключем окремо (для along — ще length_m і per_km);
+        path — уся таблиця у файл .parquet / .csv у теці даних. Назви колонок і їхні ролі дивись у geo_describe(<набір>)."""
         return call("aggregate", source=source, by=by, measure=measure, agg=agg, within=within, where=where,
-                    time_from=time_from, time_to=time_to, limit=limit)
+                    time_from=time_from, time_to=time_to, limit=limit, tz=tz, path=path, background_step_m=background_step_m)
+
+    @mcp.tool()
+    def geo_compare(source: str, groups: list[dict], by: Optional[list[Union[str, dict]]] = None, within: Optional[str] = None,
+                    where: Optional[list[dict]] = None, time_from: Optional[str] = None, time_to: Optional[str] = None,
+                    exposure: Literal["auto", "area", "days", "none"] = "auto", reference: Optional[str] = None,
+                    id: Optional[str] = None, tz: str = "UTC", show: bool = False) -> dict:
+        """Порівняти 2…6 вибірок набору даних за тими самими ключами: частки, інтенсивності й відношення до опорної
+        (reference, типово перша) з p і q (поправка на множинні порівняння). Для: періодів («до» / «після»), трас чи зон
+        між собою, траси проти свого околу (кільце: geo_derive buffer → geo_combine difference), подій проти тла.
+        groups — [{"name", "within"?, "where"?, "time_from"?, "time_to"?, "background_step_m"?}]: вибірка бере верхні
+        within / where / time_from / time_to і перекриває їх своїми; background_step_m — тло: рівномірні точки її зони з цим кроком, м
+        (очікуване за площею). by — ключі як у geo_aggregate (колонки, time:*, об'єкти {"key": "along"|"dist"|"zone"|"terrain", ...});
+        без by — загальна кількість. exposure: days — на добу з даними (пропуски в наборі не рахуються нулями), area — на км² зони,
+        none — лише частки; auto: різні періоди → days, різні зони → area, з тлом → none. id — колонка ідентифікатора об'єкта:
+        нові, не зафіксовані (не «зниклі»), сталі об'єкти; застосовується лише явно (кандидати — у geo_describe).
+        У відповіді — покриття кожної вибірки (рядків, діб із даними в поясі tz, time_range — в UTC), basis із поясненням,
+        найбільші розриви.
+        show=True — зміну на карту: кожна ділянка траси чи зона зафарбована за відношенням другої вибірки до опорної (зростання /
+        спад; значущі — q < 0,05; ділянки без рядків теж видно), у відповіді view. Потребує рівно 2 вибірки й by з одного ключа
+        along або zone.
+        Приклад: groups=[{"name": "до", "time_to": "2026-03-31"}, {"name": "після", "time_from": "2026-04-01"}],
+        by=[{"key": "along", "of": "ln5", "step_m": 500, "max_offset_m": 200}]."""
+        return call("compare", source=source, groups=groups, by=by, within=within, where=where, time_from=time_from,
+                    time_to=time_to, exposure=exposure, reference=reference, id=id, tz=tz, show=show)
+
+    @mcp.tool()
+    def geo_outliers(source: str, rows: Union[str, dict], cols: Union[str, dict], within: Optional[str] = None,
+                     where: Optional[list[dict]] = None, time_from: Optional[str] = None, time_to: Optional[str] = None,
+                     tz: str = "UTC", min_expected: float = 5.0, alpha: float = 0.05, top: int = 20, trend: bool = False,
+                     show: bool = False) -> dict:
+        """Знайти клітини таблиці «rows × cols» (по одному ключу, як у geo_aggregate), що відхиляються від очікуваного за
+        підсумками свого рядка й стовпця: тижневий ритм і завжди жвава ділянка аномаліями не стають. Перевіряються клітини
+        з очікуваним ≥ min_expected; поправка на множинні порівняння (FDR, q < alpha). У відповіді — top клітин зі спостереженим,
+        очікуваним, відношенням і z, розмір таблиці (мітки часових кошиків — місцевий час поясу tz, він у basis.tz); повну таблицю
+        дає geo_aggregate з path. trend=True з часовим cols
+        (time:hour|day|week|month) — ще й монотонний тренд кожного рядка (Манн–Кендалл).
+        show=True — відхилення на карту: ділянка траси чи зона кожної знайденої клітини з її кошиком часу (усі знайдені, а не лише
+        top; до 1000 найсильніших) і позначки на шкалі часу, у відповіді view (null — нічого не знайдено). Потребує rows —
+        ключ along або zone, cols — time:hour|day|week|month.
+        Приклад: rows={"key": "along", "of": "ln5", "step_m": 500, "max_offset_m": 200}, cols="time:day"."""
+        return call("outliers", source=source, rows=rows, cols=cols, within=within, where=where, time_from=time_from,
+                    time_to=time_to, tz=tz, min_expected=min_expected, alpha=alpha, top=top, trend=trend, show=show)
 
     @mcp.tool()
     def geo_describe(target: str) -> dict:
         """Короткий опис словами та цифрами: id об'єкта (тип, розміри в м/км/км², центр, найближчий населений пункт, область,
-        що перетинає), назва набору даних (кількість рядків, колонки з ролями, часовий діапазон) або "scene" (що зараз є на сцені)."""
+        що перетинає), назва набору даних (кількість рядків, колонки з ролями, часовий діапазон — в UTC) або "scene" (що зараз є на сцені)."""
         return call("describe", target=target)
 
     @mcp.tool()
     def geo_show(targets: list[str], mode: Literal["auto", "points", "grid", "density"] = "auto", within: Optional[str] = None,
                  where: Optional[list[dict]] = None, time_from: Optional[str] = None, time_to: Optional[str] = None,
                  cell_m: Optional[float] = None, measure: Optional[str] = None, agg: Literal["count", "sum", "avg", "min", "max"] = "count",
-                 columns: Optional[list[str]] = None, title: Optional[str] = None) -> dict:
+                 columns: Optional[list[str]] = None, title: Optional[str] = None, along: Optional[dict] = None,
+                 tz: str = "UTC") -> dict:
         """Показати користувачеві на карті: targets — id об'єктів і/або назви наборів даних.
         Для набору даних: mode auto (точки, якщо їх до 5000, інакше щільність), points, grid (клітинки cell_m метрів зі значенням
-        agg за measure) або density (теплова карта). within — id зони, where / time_from / time_to — ті самі фільтри, що в geo_find.
+        agg за measure) або density (теплова карта). within — id зони, where / time_from / time_to / tz — ті самі фільтри, що в
+        geo_find (межі включно; час без зсуву читається в поясі tz, типово UTC). У відповіді кожне відображення має time — його
+        вікно {from, to} у секундах епохи UTC, піввідкрите [from, to).
         columns — які колонки показати в підказці точки на карті (до моделі вони не повертаються).
+        along — траса, розфарбована за ділянками (режим grid): ключ як у geo_aggregate, напр.
+        {"key": "along", "of": "ln5", "step_m": 500, "max_offset_m": 200}; значення ділянки — рядків на км або agg за measure.
         Повертає, що показано, і url сторінки з картою, якщо його задано (GEO_MAP_URL) — тоді назви його користувачеві."""
         return call("show", targets=targets, mode=mode, within=within, where=where, time_from=time_from, time_to=time_to,
-                    cell_m=cell_m, measure=measure, agg=agg, columns=columns, title=title)
+                    cell_m=cell_m, measure=measure, agg=agg, columns=columns, title=title, along=along, tz=tz)
 
     @mcp.tool()
     def geo_load(path: str, name: Optional[str] = None) -> dict:
         """Завантажити файл із точковими даними (.parquet або .csv із домашньої теки користувача) як набір даних.
-        Повертає картку: назву набору, кількість рядків, охоплення, колонки з ролями (time / category / measure / text / id).
+        Повертає картку: назву набору, кількість рядків, охоплення, колонки з ролями (time / category / measure / text / id);
+        час у картці (time_range, min / max колонок) — UTC: у ньому зберігаються дані.
         Далі звертайся до набору за назвою в geo_find, geo_aggregate, geo_show, geo_describe."""
         return call("load", path=path, name=name)
 
@@ -341,12 +404,45 @@ def register(mcp: MCPServer) -> None:
         return call("add", geojson=geojson, path=path, name=name)
 
     @mcp.tool()
-    def geo_export(targets: list[str], path: Optional[str] = None, simplify_m: Optional[float] = None) -> dict:
+    def geo_export(targets: Optional[list[str]] = None, path: Optional[str] = None, simplify_m: Optional[float] = None,
+                   source: Optional[str] = None, within: Optional[str] = None, where: Optional[list[dict]] = None,
+                   time_from: Optional[str] = None, time_to: Optional[str] = None, by: Optional[list[dict]] = None,
+                   columns: Optional[list[str]] = None, tz: str = "UTC") -> dict:
         """Віддати об'єкти як GeoJSON FeatureCollection — щоб передати їх іншому агентові чи програмі. targets — id об'єктів
         або інші посилання (pg3/2, roads:308272). Без path — у відповідь, до 5000 вершин (більше — задайте simplify_m, спрощення
         в метрах); з path — файл .geojson у теці даних сервера (GEO_LOAD_DIR). Координати йдуть у відповідь лише тут:
-        для відповіді користувачеві вони не потрібні."""
-        return call("export", targets=targets, path=path, simplify_m=simplify_m)
+        для відповіді користувачеві вони не потрібні.
+        Або замість targets — source: рядки набору даних повністю у файл path (.parquet або .csv, обов'язковий) з фільтрами
+        within / where / time_from / time_to / tz як у geo_find; by — ключі-об'єкти як у geo_aggregate, що стають колонками
+        (ділянка траси, відстань, зона, місцевість); columns — які колонки набору (типово всі, з lon і lat). Час у файлі — UTC.
+        Повертає path, rows і columns."""
+        return call("export", targets=targets, path=path, simplify_m=simplify_m, source=source, within=within, where=where,
+                    time_from=time_from, time_to=time_to, by=by, columns=columns, tz=tz)
+
+    @mcp.tool()
+    def geo_tracks(source: str, op: Literal["summary", "visits", "stops", "speeds", "paths"] = "summary", id: Optional[str] = None,
+                   within: Optional[str] = None, where: Optional[list[dict]] = None, time_from: Optional[str] = None,
+                   time_to: Optional[str] = None, max_gap_s: Optional[float] = None, radius_m: float = 50.0,
+                   min_duration_s: float = 300, limit: int = 50, show: bool = False, tz: str = "UTC") -> dict:
+        """Треки: набір даних, де ті самі об'єкти мають багато положень у часі. id — колонка ідентифікатора об'єкта з картки
+        набору (geo_describe → object_id_candidates); не вгадуй — без id прийде помилка з кандидатами, спитай користувача.
+        op: summary — чи це справді треки, медіанний проміжок між відліками (з нього обирай max_gap_s); visits — коли кожен
+        об'єкт увійшов у зону within і вийшов (час перетину межі інтерполюється, проміжок > max_gap_s — неточний перетин);
+        stops — зупинки (у межах radius_m не менше min_duration_s с); speeds — відстань і швидкість на об'єкт;
+        paths — проходи: суцільний рух об'єкта без пропусків понад max_gap_s, на об'єкт — відліків, шлях у метрах, тривалість,
+        перший і останній відлік (найдовші за шляхом першими).
+        Для stops/speeds/paths/summary within лише відбирає рядки. where / time_from / time_to / tz — як у geo_find. Повертає до
+        limit записів, total, truncated і basis (id, час, рядків, примітки). Час у відповіді (enter, exit, start, end, time_range) —
+        завжди UTC, хоч би в якому поясі задано межі: називаючи його користувачеві, переведи в його пояс або скажи «UTC».
+        show=true — ще й покласти результат на карту (лише paths, stops, visits; у відповіді view — відображення, як у geo_show):
+        paths — лінії руху з часом кожної вершини, окрема на кожен прохід: до 200 об'єктів із найбільшою кількістю відліків
+        (objects із objects_total), довгі лінії проріджуються (decimated — кожна котра вершина лишилась); stops — точки зупинок
+        із початком, кінцем і тривалістю (до 5000 найдовших: n із total); visits — по дві точки на візит: де й коли об'єкт
+        увійшов у зону і де вийшов (до 5000 найдовших візитів). Коли малювати нічого, view = null і пояснення в basis.notes.
+        Приклади: geo_tracks(source="pts", op="visits", id="object_id", within="pg1", max_gap_s=600);
+        «покажи, як рухались» → geo_tracks(source="pts", op="paths", id="object_id", show=true)."""
+        return call("tracks", source=source, op=op, id=id, within=within, where=where, time_from=time_from, time_to=time_to,
+                    max_gap_s=max_gap_s, radius_m=radius_m, min_duration_s=min_duration_s, limit=limit, show=show or None, tz=tz)
 
     @mcp.tool()
     def geo_collect(refs: Optional[list[Ref]] = None, source: Optional[str] = None, within: Optional[str] = None,

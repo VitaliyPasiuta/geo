@@ -239,7 +239,7 @@ class DatasetScenario(unittest.TestCase):
         gj = C.get(pts["url"]).json()
         self.assertEqual(len(gj["features"]), agg["count"])
         self.assertEqual(gj["features"][0]["geometry"]["type"], "Point")
-        self.assertEqual(set(gj["features"][0]["properties"]), {"category"})
+        self.assertEqual(set(gj["features"][0]["properties"]), {"category", "t"})   # t — час рядка, секунди епохи
 
         self.assertEqual(C.delete(f"/api/geo/views/{pts['id']}").status_code, 200)
         self.assertEqual(C.get(pts["url"]).status_code, 404)

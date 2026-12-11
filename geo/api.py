@@ -5,11 +5,11 @@ GEO_TOKEN задано → без токена в Authorization відповід
 from __future__ import annotations
 import threading
 from typing import Optional
-from fastapi import APIRouter, Body, Depends, Header, HTTPException
+from fastapi import APIRouter, Body, Depends, Header, HTTPException, Query
 from fastapi.responses import Response
 from . import access
 from .layers import region as R
-from .service import GeoService, TOOLS
+from .service import GeoService, NotFound, TOOLS
 
 
 def _auth(authorization: str = Header("")):
@@ -192,6 +192,18 @@ def scene(session: str = ""):
     return _svc(session).scene()
 
 
+@router.get("/timeline")
+def timeline(view: list[str] = Query([]), source: list[str] = Query([]), tz: str = "UTC", bins: str = "240", session: str = ""):
+    """Шкала часу сцени для панелі часу: рядки відображень (view) і наборів (source) по спільних кошиках часу в поясі tz;
+    без view і source — усе на сцені, що має час. У журнал кроків не пишеться."""
+    try:
+        return _svc(session).timeline(view, source, tz, bins)
+    except NotFound as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 @router.get("/objects.geojson")
 def objects_geojson(session: str = ""):
     return _svc(session).objects_geojson()
@@ -203,14 +215,26 @@ def basemap():
 
 
 @router.get("/view/{vid}.{ext}")
-def view(vid: str, ext: str, session: str = ""):
+def view(vid: str, ext: str, session: str = "", t0: Optional[str] = None, t1: Optional[str] = None, vmax: Optional[str] = None):
+    """Тіло відображення. t0, t1 — вікно часу [t0, t1) у секундах епохи UTC (можна одну межу): points / grid / density
+    рахуються для нього замість власного вікна (GeoJSON з верхніми полями n і max, для grid — ще й cell_m; PNG у тій самій
+    рамці із заголовками X-Geo-N, X-Geo-Max), решта режимів і відображення набору, завантаженого заново, віддають збережене тіло. vmax — верх шкали density. Відображення не змінюється,
+    у журнал кроків нічого не йде."""
+    svc = _svc(session)
     try:
-        v = _svc(session).view(vid)
+        win = [None if x in (None, "") else float(x) for x in (t0, t1, vmax)]
+    except ValueError:
+        raise HTTPException(400, "t0, t1 — секунди епохи UTC, vmax — додатне число")
+    try:
+        v = svc.view(vid)
+        if ext != ("png" if v["media"] == "image/png" else "geojson"):
+            raise HTTPException(404, f"відображення {vid} має адресу {v['meta']['url']}")
+        body, media, headers = svc.render_view(vid, *win)
     except KeyError:
         raise HTTPException(404, f"відображення {vid} не знайдено")
-    if ext != ("png" if v["media"] == "image/png" else "geojson"):
-        raise HTTPException(404, f"відображення {vid} має адресу {v['meta']['url']}")
-    return Response(v["body"], media_type=v["media"], headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return Response(body, media_type=media, headers={"Cache-Control": "no-store", **headers})
 
 
 @router.post("/objects")
